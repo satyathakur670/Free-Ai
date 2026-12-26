@@ -162,6 +162,72 @@ app.post("/api/chat", async (req, res) => {
     return res.status(500).json({ error: "कुछ गड़बड़ हो गई। दोबारा कोशिश करें।" });
   }
 });
+const IMAGE_MODEL = process.env.GEMINI_IMAGE_MODEL || "gemini-2.5-flash-image";
+
+app.post("/api/edit-image", async (req, res) => {
+  try {
+    const key = process.env.GEMINI_API_KEY;
+    if (!key) {
+      return res.status(503).json({ error: "Gemini API Key is not configured." });
+    }
+
+    const { prompt = "", imageUrl = "" } = req.body || {};
+    const parsed = parseDataUrl(imageUrl);
+    if (!parsed) {
+      return res.status(400).json({ error: "Please attach a valid image to edit." });
+    }
+
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${IMAGE_MODEL}:generateContent`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": key
+        },
+        signal: AbortSignal.timeout(60000),
+        body: JSON.stringify({
+          contents: [{
+            role: "user",
+            parts: [
+              { inlineData: { mimeType: parsed.mimeType, data: parsed.data } },
+              { text: String(prompt || "Edit this photo cleanly.").slice(0, 1500) }
+            ]
+          }],
+          generationConfig: {
+            responseModalities: ["TEXT", "IMAGE"]
+          }
+        })
+      }
+    );
+
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      console.error("Image edit API error:", response.status, data?.error?.message);
+      return res.status(502).json({
+        error: data?.error?.message || "Image editing failed. Try another model or prompt."
+      });
+    }
+
+    const parts = data?.candidates?.[0]?.content?.parts || [];
+    const imgPart = parts.find(p => p.inlineData?.data);
+    const textPart = parts.map(p => p.text || "").join("").trim();
+
+    if (!imgPart) {
+      return res.status(502).json({ error: textPart || "No edited image returned." });
+    }
+
+    return res.json({
+      imageUrl: `data:${imgPart.inlineData.mimeType || "image/png"};base64,${imgPart.inlineData.data}`,
+      caption: textPart || "Edited photo"
+    });
+  } catch (err) {
+    console.error("Edit route error:", err);
+    return res.status(err.name === "TimeoutError" ? 504 : 500).json({
+      error: err.name === "TimeoutError" ? "Image editing timed out." : "Server error while editing."
+    });
+  }
+});
 
 app.listen(port, () => {
   console.log(`FREE AI running on port ${port}`);
