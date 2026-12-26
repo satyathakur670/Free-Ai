@@ -75,8 +75,8 @@ app.post("/api/chat", async (req, res) => {
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
         lastError = data?.error?.message || `Gemini error ${response.status}`;
-        if (response.status === 404) continue;
-        break;
+        continue;
+        
       }
       const reply =
         data?.candidates?.[0]?.content?.parts
