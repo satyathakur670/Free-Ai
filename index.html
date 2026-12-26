@@ -24,6 +24,9 @@ main{flex:1;display:flex;flex-direction:column;padding:24px 0 16px}.welcome{text
 .composer{background:#121a2d;border:1px solid #344361;border-radius:22px;padding:9px;display:flex;gap:7px;align-items:flex-end;box-shadow:0 10px 40px #0005;min-width:0}
 textarea{flex:1;min-width:0;resize:none;max-height:140px;min-height:42px;border:0;outline:0;background:transparent;color:white;font:inherit;padding:10px}
 button{border:0;border-radius:14px;padding:11px 13px;background:#283653;color:white;font-size:16px;cursor:pointer;flex-shrink:0}button.send{background:linear-gradient(135deg,#7c6cff,#4778ed);font-weight:700}button:disabled{opacity:.45;cursor:wait}
+#voiceBtn svg{width:20px;height:20px;display:block}
+#voiceBtn.listening{background:#d93848;box-shadow:0 0 0 4px rgba(217,56,72,.25);animation:pulseMic 1.2s infinite}
+@keyframes pulseMic{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 #file{display:none}#preview{max-width:115px;max-height:90px;border-radius:10px;display:none;margin:0 0 8px}.hint{text-align:center;color:#8e9bb8;font-size:11px;margin:10px 0 0}
 code{background:#0b1020;padding:2px 5px;border-radius:6px;font-family:ui-monospace,monospace;font-size:.9em}
 @media(max-width:560px){.wrap{padding:10px}.welcome h2{font-size:23px}.msg{max-width:95%}.composer{gap:4px}button{padding:10px}}
@@ -56,9 +59,16 @@ code{background:#0b1020;padding:2px 5px;border-radius:6px;font-family:ui-monospa
   <img id="preview" alt="Selected photo">
   <div class="composer">
     <input id="file" type="file" accept="image/*" onchange="pickImage(event)">
-    <button title="Add photo" onclick="document.getElementById('file').click()">＋</button>
+    <button type="button" title="Add photo" onclick="document.getElementById('file').click()">＋</button>
     <textarea id="prompt" rows="1" placeholder="Ask your question here…" oninput="autoGrow()" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();send()}"></textarea>
-    <button id="voiceBtn" title="Speak to ask" onclick="voice()">🎤</button><button class="send" id="send" title="Send" onclick="send()">➤</button>
+    <button id="voiceBtn" type="button" title="Speak to ask" aria-label="Speak to ask" onclick="voice()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="9" y="3" width="6" height="11" rx="3"></rect>
+        <path d="M5 11a7 7 0 0 0 14 0"></path>
+        <line x1="12" y1="18" x2="12" y2="22"></line>
+      </svg>
+    </button>
+    <button class="send" id="send" type="button" title="Send" onclick="send()">➤</button>
   </div>
   <div class="hint">AI responses may contain mistakes. Free Photo Edit runs locally in your browser (no API quota used).</div>
 </div>
@@ -274,10 +284,10 @@ function voice() {
   recognition.interimResults = false;
   recognition.maxAlternatives = 1;
   const btn = document.getElementById('voiceBtn');
-  recognition.onstart = () => { btn.textContent = "🔴"; };
+  recognition.onstart = () => { btn.classList.add('listening'); };
   recognition.onresult = (event) => { box.value = event.results[0][0].transcript; autoGrow(); };
   recognition.onerror = () => { add("Could not capture voice. Please try again.", "bot", "error"); };
-  recognition.onend = () => { btn.textContent = "🎤"; };
+  recognition.onend = () => { btn.classList.remove('listening'); };
   recognition.start();
 }
 check();
