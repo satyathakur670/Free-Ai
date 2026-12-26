@@ -1,4 +1,3 @@
-
 import express from "express";
 import dotenv from "dotenv";
 import path from "node:path";
@@ -10,8 +9,11 @@ const app = express();
 const port = process.env.PORT || 3000;
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-app.use(express.json({ limit: "5mb" }));
-app.use(express.static(__dirname));
+app.use(express.json({ limit: "12mb" }));
+
+app.get("/", (_req, res) => {
+  res.sendFile(path.join(__dirname, "index.html"));
+});
 
 app.get("/api/health", (_req, res) => {
   res.json({
@@ -20,34 +22,89 @@ app.get("/api/health", (_req, res) => {
   });
 });
 
-const MODEL = "gemini-3.5-flash-lite";
+const MODELS = (
+  process.env.GEMINI_MODELS ||
+  process.env.GEMINI_MODEL ||
+  "gemini-3.5-flash-lite,gemini-2.5-flash-lite,gemini-2.5-flash"
+)
+  .split(",")
+  .map(s => s.trim())
+  .filter(Boolean);
 
-function textOf(content) {
-  if (typeof content === "string") return content;
-  if (Array.isArray(content)) {
-    return content
-      .map(p => typeof p === "string" ? p : p?.text || "")
-      .join("\n");
+function parseDataUrl(url) {
+  const m = typeof url === "string" && url.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+  if (!m) return null;
+  return { mimeType: m[1], data: m[2] };
+}
+
+function toGeminiParts(content) {
+  if (typeof content === "string") {
+    const t = content.trim();
+    return t ? [{ text: t.slice(0, 3000) }] : [];
   }
-  return "";
+  if (!Array.isArray(content)) return [];
+
+  const parts = [];
+  for (const p of content) {
+    if (!p) continue;
+    if (typeof p === "string" && p.trim()) {
+      parts.push({ text: p.slice(0, 3000) });
+    } else if (p.type === "text" && p.text?.trim()) {
+      parts.push({ text: p.text.slice(0, 3000) });
+    } else if (p.type === "image_url" && p.image_url?.url) {
+      const parsed = parseDataUrl(p.image_url.url);
+      if (parsed) {
+        parts.push({ inlineData: { mimeType: parsed.mimeType, data: parsed.data } });
+      }
+    }
+  }
+  return parts;
+}
+
+async function callGemini(model, key, safeMessages) {
+  const response = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": key
+      },
+      signal: AbortSignal.timeout(30000),
+      body: JSON.stringify({
+        systemInstruction: {
+          parts: [{
+            text: "तुम FREE AI हो। आसान, सही और मददगार जवाब दो। यूजर Hindi में लिखे तो Hindi में और Roman Hindi में लिखे तो Roman Hindi में जवाब दो। जवाब संक्षिप्त और साफ रखो।"
+          }]
+        },
+        contents: safeMessages,
+        generationConfig: {
+          maxOutputTokens: 512,
+          thinkingConfig: { thinkingLevel: "MINIMAL" }
+        }
+      })
+    }
+  );
+
+  const data = await response.json().catch(() => ({}));
+  const reply = data?.candidates?.[0]?.content?.parts
+    ?.map(p => p.text || "")
+    .join("")
+    .trim();
+
+  return { ok: response.ok, status: response.status, data, reply };
 }
 
 app.post("/api/chat", async (req, res) => {
   try {
     const key = process.env.GEMINI_API_KEY;
-
     if (!key) {
-      return res.status(503).json({
-        error: "Gemini API Key सेट नहीं है।"
-      });
+      return res.status(503).json({ error: "Gemini API Key सेट नहीं है।" });
     }
 
     const { messages = [] } = req.body || {};
-
     if (!Array.isArray(messages) || !messages.length) {
-      return res.status(400).json({
-        error: "अपना सवाल लिखें।"
-      });
+      return res.status(400).json({ error: "अपना सवाल लिखें।" });
     }
 
     const safeMessages = messages
@@ -55,81 +112,54 @@ app.post("/api/chat", async (req, res) => {
       .filter(m => m && ["user", "assistant"].includes(m.role))
       .map(m => ({
         role: m.role === "assistant" ? "model" : "user",
-        parts: [{
-          text: textOf(m.content).slice(0, 3000)
-        }]
+        parts: toGeminiParts(m.content)
       }))
-      .filter(m => m.parts[0].text.trim());
+      .filter(m => m.parts.length > 0);
 
     if (!safeMessages.length) {
-      return res.status(400).json({
-        error: "सवाल खाली है।"
-      });
+      return res.status(400).json({ error: "सवाल खाली है।" });
     }
 
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": key
-        },
-        signal: AbortSignal.timeout(45000),
-        body: JSON.stringify({
-          systemInstruction: {
-            parts: [{
-              text: "तुम FREE AI हो। आसान, सही और मददगार जवाब दो। यूजर Hindi में लिखे तो Hindi में और Roman Hindi में लिखे तो Roman Hindi में जवाब दो। जवाब संक्षिप्त और साफ रखो।"
-            }]
-          },
-          contents: safeMessages,
-          generationConfig: {
-            maxOutputTokens: 512,
-            thinkingConfig: {
-              thinkingLevel: "MINIMAL"
-            }
-          }
-        })
+    let lastStatus = 502;
+    let lastError = "AI सेवा में समस्या है। थोड़ी देर बाद कोशिश करें।";
+
+    for (const model of MODELS) {
+      try {
+        const result = await callGemini(model, key, safeMessages);
+        if (result.ok && result.reply) {
+          return res.json({
+            reply: result.reply,
+            message: result.reply,
+            content: result.reply,
+            text: result.reply,
+            model
+          });
+        }
+
+        lastStatus = result.status || 502;
+        console.warn(`Model ${model} failed:`, result.status, result.data?.error?.message);
+
+        // Auth या bad-request पर बाकी models try करने का फ़ायदा नहीं
+        if (result.status === 400 || result.status === 401 || result.status === 403) {
+          lastError = result.status === 400
+            ? "अनुरोध सही नहीं है।"
+            : "API Key में समस्या है।";
+          break;
+        }
+      } catch (err) {
+        console.warn(`Model ${model} error:`, err?.name || err);
+        lastStatus = err?.name === "TimeoutError" ? 504 : 502;
+        lastError = err?.name === "TimeoutError"
+          ? "AI जवाब देने में ज्यादा समय ले रहा है।"
+          : "AI सेवा में समस्या है। थोड़ी देर बाद कोशिश करें।";
       }
-    );
-
-    const data = await response.json().catch(() => ({}));
-
-    if (!response.ok) {
-      console.error("Gemini API error:", response.status, data?.error?.message);
-      return res.status(502).json({
-        error: "AI सेवा में समस्या है। थोड़ी देर बाद कोशिश करें।"
-      });
     }
 
-    const reply = data?.candidates?.[0]?.content?.parts
-      ?.map(p => p.text || "")
-      .join("")
-      .trim();
-
-    if (!reply) {
-      return res.status(502).json({
-        error: "AI से जवाब नहीं मिला। दोबारा कोशिश करें।"
-      });
-    }
-
-    return res.json({
-      reply,
-      message: reply,
-      content: reply,
-      text: reply
-    });
-
+    return res.status(lastStatus === 400 || lastStatus === 401 || lastStatus === 403 ? lastStatus : 502)
+      .json({ error: lastError });
   } catch (err) {
     console.error("Server error:", err);
-
-    return res.status(
-      err.name === "TimeoutError" ? 504 : 500
-    ).json({
-      error: err.name === "TimeoutError"
-        ? "AI जवाब देने में ज्यादा समय ले रहा है।"
-        : "कुछ गड़बड़ हो गई। दोबारा कोशिश करें।"
-    });
+    return res.status(500).json({ error: "कुछ गड़बड़ हो गई। दोबारा कोशिश करें।" });
   }
 });
 
