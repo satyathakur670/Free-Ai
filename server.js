@@ -15,7 +15,7 @@ app.get("/api/health", (_req, res) => {
   res.json({ ok: true, configured: Boolean(process.env.GEMINI_API_KEY) });
 });
 
-const MODELS = ["gemini-2.5-flash", "gemini-2.0-flash"];
+const MODELS = ["gemini-3.8-flash", "gemini-2.5-flash"];
 
 function textOf(content) {
   if (typeof content === "string") return content;
