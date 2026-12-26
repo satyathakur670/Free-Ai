@@ -34,12 +34,92 @@ button{border:0;border-radius:14px;padding:11px 13px;background:#283653;color:wh
 <script>
 const messagesEl=document.getElementById('messages'), box=document.getElementById('prompt'), sendBtn=document.getElementById('send');
 let history=[], imageData=null;
-function add(text,who,extra=''){const d=document.createElement('div');d.className='msg '+who+' '+extra;d.textContent=text;messagesEl.appendChild(d);d.scrollIntoView({behavior:'smooth',block:'end'});return d;}
+
+function add(text, who, extra = "") {
+  const d = document.createElement("div");
+  d.className = "msg " + who + " " + extra;
+
+  const content = document.createElement("span");
+  content.textContent = text;
+  d.appendChild(content);
+
+  if (who === "bot" && text !== "जवाब तैयार हो रहा है…") {
+    const speakBtn = document.createElement("button");
+    speakBtn.type = "button";
+    speakBtn.textContent = "🔊 सुनें";
+    speakBtn.style.display = "block";
+    speakBtn.style.marginTop = "10px";
+
+    speakBtn.onclick = () => speak(text);
+    d.appendChild(speakBtn);
+  }
+
+  messagesEl.appendChild(d);
+  d.scrollIntoView({ behavior: "smooth", block: "end" });
+  return d;
+}
+
+function speak(text) {
+  if (!("speechSynthesis" in window)) {
+    add("आपके ब्राउज़र में आवाज़ की सुविधा उपलब्ध नहीं है।", "bot", "error");
+    return;
+  }
+
+  window.speechSynthesis.cancel();
+
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = "hi-IN";
+  utterance.rate = 1;
+
+  window.speechSynthesis.speak(utterance);
+}
+
 async function check(){try{const r=await fetch('/api/health');const d=await r.json();document.getElementById('status').textContent=d.configured?'● AI तैयार':'● API सेटअप बाकी';document.getElementById('status').style.color=d.configured?'#a8e8c3':'#ffd28a'}catch{document.getElementById('status').textContent='● सर्वर ऑफलाइन'}}
 function quick(t){box.value=t;send()}
 function pickImage(e){const f=e.target.files[0];if(!f)return;if(f.size>5*1024*1024){alert('कृपया 5 MB से छोटी फोटो चुनें।');e.target.value='';return}const reader=new FileReader();reader.onload=()=>{imageData=reader.result;const p=document.getElementById('preview');p.src=imageData;p.style.display='block'};reader.readAsDataURL(f)}
 async function send(){const text=box.value.trim();if(!text&&!imageData)return;document.getElementById('welcome').style.display='none';const shown=text||'इस फोटो को देखकर बताइए।';add(shown+(imageData?'\\n📷 फोटो जोड़ी गई':''),'user');const content=[];if(text)content.push({type:'text',text});else content.push({type:'text',text:'इस फोटो को देखकर बताइए।'});if(imageData)content.push({type:'image_url',image_url:{url:imageData}});history.push({role:'user',content});box.value='';imageData=null;document.getElementById('preview').style.display='none';document.getElementById('file').value='';sendBtn.disabled=true;const wait=add('जवाब तैयार हो रहा है…','bot');
 try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history})});const data=await r.json();wait.remove();if(!r.ok)throw new Error(data.error||'कुछ गड़बड़ हुई।');add(data.reply,'bot');history.push({role:'assistant',content:data.reply})}catch(e){wait.remove();add(e.message||'कनेक्शन में समस्या है।','bot','error');history.pop()}finally{sendBtn.disabled=false;box.focus()}}
-function voice(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){add('आपके ब्राउज़र में वॉइस इनपुट सपोर्ट नहीं है।','bot');return}const r=new SR();r.lang='hi-IN';r.onresult=e=>{box.value=e.results[0][0].transcript};r.start()}
+
+let recognition = null;
+
+function voice() {
+  const SR = window.SpeechRecognition ||
+             window.webkitSpeechRecognition;
+
+  if (!SR) {
+    add("आपके Safari में वॉइस इनपुट उपलब्ध नहीं है।", "bot", "error");
+    return;
+  }
+
+  if (recognition) {
+    recognition.stop();
+  }
+
+  recognition = new SR();
+  recognition.lang = "hi-IN";
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  recognition.onstart = () => {
+    document.querySelector('button[title="बोलकर पूछें"]')
+      .textContent = "🔴";
+  };
+
+  recognition.onresult = (event) => {
+    box.value = event.results[0][0].transcript;
+  };
+
+  recognition.onerror = () => {
+    add("आवाज़ सुनने में समस्या हुई। दोबारा कोशिश करें।", "bot", "error");
+  };
+
+  recognition.onend = () => {
+    document.querySelector('button[title="बोलकर पूछें"]')
+      .textContent = "🎤";
+  };
+
+  recognition.start();
+}
+
 check();
 </script></body></html>
