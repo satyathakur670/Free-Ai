@@ -325,7 +325,23 @@ function speak(text) {
   window.speechSynthesis.speak(utterance);
 }
 
-async function check(){try{const r=await fetch('/api/health');const d=await r.json();document.getElementById('status').textContent=d.configured?'● AI Ready':'● API Setup Pending';document.getElementById('status').style.color=d.configured?'#a8e8c3':'#ffd28a'}catch{document.getElementById('status').textContent='● Server Offline'}}
+async function check() {
+  const statusEl = document.getElementById('status');
+  try {
+    const response = await fetch("/api/health", {
+      method: "GET",
+      cache: "no-store"
+    });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const data = await response.json();
+    statusEl.textContent = data.configured ? '● AI Ready' : '● API Setup Pending';
+    statusEl.style.color = data.configured ? '#a8e8c3' : '#ffd28a';
+  } catch {
+    statusEl.textContent = '● Server Offline';
+    statusEl.style.color = '#ffb9b9';
+  }
+}
+
 function quick(t){box.value=t;autoGrow();send()}
 
 function pickImage(e){
