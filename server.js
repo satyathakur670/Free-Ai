@@ -11,7 +11,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 app.use(express.json({ limit: "12mb" }));
 app.set("trust proxy", 1);
-
+app.use(express.static(__dirname));
 // Rate limit: ek IP se 1 minute me 20 se zyada sawal nahi
 const hits = new Map();
 app.use("/api/chat", (req, res, next) => {
