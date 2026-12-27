@@ -150,6 +150,63 @@ button:disabled{opacity:.45;cursor:wait}
 .hint{text-align:center;color:#95a4c6;font-size:11px;margin:10px 0 0}
 code{background:rgba(7,11,22,.85);padding:2px 6px;border-radius:6px;font-family:ui-monospace,monospace;font-size:.9em;border:1px solid rgba(255,255,255,.08)}
 
+/* FREE AI Custom Menu */
+#menuBackdrop{
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:1000;
+  background:rgba(0,0,0,.65);
+  backdrop-filter:blur(5px);
+}
+#appMenu{
+  position:fixed;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  width:min(90%,380px);
+  max-height:80vh;
+  overflow:auto;
+  background:#111a30;
+  border:1px solid var(--line);
+  border-radius:22px;
+  padding:20px;
+  box-shadow:0 20px 60px #0009;
+}
+#appMenu h2{margin:0 0 16px}
+.menu-item{
+  display:block;
+  width:100%;
+  text-align:left;
+  padding:15px;
+  margin:8px 0;
+  border:1px solid var(--line);
+  background:rgba(40,54,88,.65);
+  border-radius:14px;
+}
+.menu-item:hover{background:#293c68}
+.menu-close{float:right}
+.menu-section{margin-top:14px}
+.menu-section select{
+  width:100%;
+  padding:12px;
+  margin:8px 0 12px;
+  border-radius:10px;
+  background:#263654;
+  color:white;
+  border:1px solid var(--line);
+}
+.history-item{
+  padding:12px;
+  margin:8px 0;
+  border:1px solid var(--line);
+  border-radius:12px;
+  cursor:pointer;
+  overflow-wrap:anywhere;
+  background:rgba(24,35,64,.55);
+}
+.history-item:hover{background:rgba(41,60,104,.75)}
+
 @media(max-width:560px){
   .wrap{padding:10px}
   header{padding:10px 12px;border-radius:16px}
@@ -161,7 +218,57 @@ code{background:rgba(7,11,22,.85);padding:2px 6px;border-radius:6px;font-family:
 }
 </style></head>
 <body><div class="wrap">
-<header><div class="logo">✦</div><div><h1>FREE AI</h1><small>Your AI Assistant</small></div><span id="status">● Checking…</span></header>
+<header>
+  <div class="logo">✦</div>
+  <div>
+    <h1>FREE AI</h1>
+    <small>Your AI Assistant</small>
+  </div>
+  <span id="status">● Checking…</span>
+  <button type="button" onclick="openMenu()" aria-label="Open menu">☰</button>
+</header>
+
+<div id="menuBackdrop" onclick="closeMenu()">
+  <div id="appMenu" onclick="event.stopPropagation()">
+
+    <button class="menu-close" type="button" onclick="closeMenu()">✕</button>
+    <h2>✦ FREE AI Menu</h2>
+
+    <div id="mainMenu">
+      <button class="menu-item" type="button" onclick="newChat()">＋ New Chat</button>
+      <button class="menu-item" type="button" onclick="showMenuPage('history')">🕘 Chat History</button>
+      <button class="menu-item" type="button" onclick="showMenuPage('settings')">⚙️ Settings</button>
+      <button class="menu-item" type="button" onclick="showMenuPage('about')">ℹ️ About FREE AI</button>
+    </div>
+
+    <div id="historyPage" class="menu-section" hidden>
+      <h3>Chat History</h3>
+      <div id="historyList"></div>
+      <button type="button" onclick="showMenuPage('home')">← Back</button>
+    </div>
+
+    <div id="settingsPage" class="menu-section" hidden>
+      <h3>Settings</h3>
+      <label for="voiceLanguage">Voice Language</label>
+      <select id="voiceLanguage" onchange="saveSettings()">
+        <option value="en-US">English</option>
+        <option value="hi-IN">Hindi</option>
+      </select>
+      <button type="button" onclick="showMenuPage('home')">← Back</button>
+    </div>
+
+    <div id="aboutPage" class="menu-section" hidden>
+      <h3>About FREE AI</h3>
+      <p>Your AI Assistant</p>
+      <p>Ask questions, learn, write and explore ideas.</p>
+      <p>Free Photo Edit works locally in your browser without API quota.</p>
+      <p>AI responses may contain mistakes.</p>
+      <button type="button" onclick="showMenuPage('home')">← Back</button>
+    </div>
+
+  </div>
+</div>
+
 <main><section class="welcome" id="welcome"><div class="orb">🤖</div><h2>Hello! I am FREE AI</h2><p>Ask anything — I am here to help.</p>
 <div class="chips"><button class="chip" onclick="quick('Help me learn English')">📚 Study</button><button class="chip" onclick="quick('Write a good email for me')">✍️ Writing help</button><button class="chip" onclick="quick('Give me a new idea')">💡 Ideas</button></div></section>
 <div class="messages" id="messages" aria-live="polite"></div></main>
@@ -338,7 +445,7 @@ function speak(text) {
   }
   window.speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(cleanForSpeech(text));
-  utterance.lang = "en-US";
+  utterance.lang = voiceLanguage;
   utterance.rate = 1;
   window.speechSynthesis.speak(utterance);
 }
@@ -398,6 +505,7 @@ async function send(){
     addImage(outUrl,text||'Saved in browser (no API used).','bot');
     box.value='';autoGrow();
     clearSelectedImage();
+    saveCurrentChat();
     return;
   }
 
@@ -423,6 +531,7 @@ async function send(){
     if(!r.ok)throw new Error(data.error||'Something went wrong.');
     add(data.reply,'bot');
     history.push({role:'assistant',content:data.reply});
+    saveCurrentChat();
   }catch(e){
     wait.remove();
     add(e.message||'Connection issue.','bot','error');
@@ -442,7 +551,7 @@ function voice() {
   }
   if (recognition) recognition.stop();
   recognition = new SR();
-  recognition.lang = "en-US";
+  recognition.lang = voiceLanguage;
   recognition.interimResults = false;
   recognition.maxAlternatives = 1;
   const btn = document.getElementById('voiceBtn');
@@ -452,5 +561,143 @@ function voice() {
   recognition.onend = () => { btn.classList.remove('listening'); };
   recognition.start();
 }
+
+// FREE AI MENU AND CHAT HISTORY
+
+let currentChatId = String(Date.now());
+let voiceLanguage = localStorage.getItem('freeai_language') || 'en-US';
+
+function openMenu(){
+  document.getElementById('menuBackdrop').style.display='block';
+  showMenuPage('home');
+}
+
+function closeMenu(){
+  document.getElementById('menuBackdrop').style.display='none';
+}
+
+function showMenuPage(page){
+  ['mainMenu','historyPage','settingsPage','aboutPage'].forEach(id=>{
+    document.getElementById(id).hidden=true;
+  });
+
+  if(page==='home'){
+    document.getElementById('mainMenu').hidden=false;
+  }
+
+  if(page==='history'){
+    document.getElementById('historyPage').hidden=false;
+    renderHistory();
+  }
+
+  if(page==='settings'){
+    document.getElementById('settingsPage').hidden=false;
+    document.getElementById('voiceLanguage').value=voiceLanguage;
+  }
+
+  if(page==='about'){
+    document.getElementById('aboutPage').hidden=false;
+  }
+}
+
+function getSavedChats(){
+  try{
+    return JSON.parse(localStorage.getItem('freeai_chats') || '[]');
+  }catch{
+    return [];
+  }
+}
+
+function saveCurrentChat(){
+  const entries=[...messagesEl.children].map(el=>({
+    who:el.classList.contains('user')?'user':'bot',
+    text:el.firstElementChild?.innerText || ''
+  })).filter(x=>x.text && x.text!=='Preparing response…');
+
+  if(!entries.length)return;
+
+  let chats=getSavedChats();
+  const title=entries.find(x=>x.who==='user')?.text || 'New Chat';
+
+  const item={
+    id:currentChatId,
+    title:title.slice(0,65),
+    date:new Date().toLocaleString(),
+    messages:entries
+  };
+
+  const index=chats.findIndex(c=>c.id===currentChatId);
+
+  if(index>=0)chats[index]=item;
+  else chats.unshift(item);
+
+  try{
+    localStorage.setItem('freeai_chats',JSON.stringify(chats.slice(0,30)));
+  }catch(e){
+    console.warn('Could not save chat history',e);
+  }
+}
+
+function renderHistory(){
+  const list=document.getElementById('historyList');
+  const chats=getSavedChats();
+  list.innerHTML='';
+
+  if(!chats.length){
+    list.textContent='No saved chats yet.';
+    return;
+  }
+
+  chats.forEach(chat=>{
+    const item=document.createElement('div');
+    item.className='history-item';
+
+    const title=document.createElement('strong');
+    title.textContent=chat.title;
+
+    const date=document.createElement('small');
+    date.textContent=chat.date || '';
+
+    item.append(title,document.createElement('br'),date);
+    item.onclick=()=>loadChat(chat.id);
+
+    list.appendChild(item);
+  });
+}
+
+function loadChat(id){
+  const chat=getSavedChats().find(c=>c.id===id);
+  if(!chat)return;
+
+  messagesEl.innerHTML='';
+  history=[];
+
+  chat.messages.forEach(m=>{
+    add(m.text,m.who);
+  });
+
+  currentChatId=id;
+  document.getElementById('welcome').style.display='none';
+  closeMenu();
+}
+
+function newChat(){
+  saveCurrentChat();
+  messagesEl.innerHTML='';
+  history=[];
+  currentChatId=String(Date.now());
+  clearSelectedImage();
+  document.getElementById('welcome').style.display='block';
+  box.value='';
+  autoGrow();
+  closeMenu();
+}
+
+function saveSettings(){
+  voiceLanguage=document.getElementById('voiceLanguage').value;
+  localStorage.setItem('freeai_language',voiceLanguage);
+  alert('Settings saved!');
+}
+
 check();
 </script></body></html>
