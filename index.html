@@ -249,6 +249,23 @@ code{background:rgba(7,11,22,.85);padding:2px 6px;border-radius:6px;font-family:
   .composer{gap:4px;border-radius:20px}
   button{padding:10px}
 }
+  header h1{white-space:nowrap}
+.prompt-packs{
+  flex-wrap:nowrap;
+  overflow-x:auto;
+  scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;
+  padding-bottom:2px;
+}
+.prompt-packs::-webkit-scrollbar{display:none}
+.pack-btn{flex-shrink:0}
+
+@media(max-width:560px){
+  .wrap{padding:10px 10px calc(88px + env(safe-area-inset-bottom, 0px))}
+  header{gap:10px}
+  #status{padding:5px 8px;font-size:11px}
+}
+
 </style></head>
 <body><div class="wrap">
 <header>
