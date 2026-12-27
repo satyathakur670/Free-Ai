@@ -10,6 +10,34 @@ const port = process.env.PORT || 3000;
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 app.use(express.json({ limit: "12mb" }));
+app.set("trust proxy", 1);
+
+// Rate limit: ek IP se 1 minute me 20 se zyada sawal nahi
+const hits = new Map();
+app.use("/api/chat", (req, res, next) => {
+  const ip = req.ip || req.socket?.remoteAddress || "unknown";
+  const now = Date.now();
+  const list = (hits.get(ip) || []).filter((t) => now - t < 60000);
+
+  if (list.length >= 20) {
+    return res
+      .status(429)
+      .json({ error: "Bahut zyada sawal ho gaye, 1 minute ruk kar phir try karo." });
+  }
+
+  list.push(now);
+  hits.set(ip, list);
+
+  if (hits.size > 5000) {
+    for (const [k, v] of hits.entries()) {
+      const fresh = v.filter((t) => now - t < 60000);
+      if (fresh.length) hits.set(k, fresh);
+      else hits.delete(k);
+    }
+  }
+
+  next();
+});
 
 app.get("/", (_req, res) => {
   res.sendFile(path.join(__dirname, "index.html"));
