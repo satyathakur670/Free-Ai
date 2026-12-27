@@ -209,9 +209,26 @@ code{background:rgba(7,11,22,.85);padding:2px 6px;border-radius:6px;font-family:
 }
 .history-item:hover{background:rgba(41,60,104,.75)}
 
-/* Zero-API Upgrade Styles */
-.msg-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-.msg-actions button{font-size:12px;padding:6px 10px;border-radius:10px}
+/* Zero-API Upgrade Styles & Icon Action Bar */
+.msg-actions{display:flex;gap:4px;flex-wrap:wrap;margin-top:10px;align-items:center;position:relative}
+.icon-btn{
+  width:32px;height:32px;padding:0;border-radius:999px;
+  background:transparent;border:1px solid transparent;
+  color:#d7e0f7;display:grid;place-items:center;cursor:pointer
+}
+.icon-btn:hover{background:rgba(255,255,255,.08);border-color:rgba(148,163,255,.22)}
+.icon-btn.active{color:#22d3ee;background:rgba(34,211,238,.12)}
+.icon-btn svg{width:17px;height:17px;display:block}
+.more-menu{
+  position:absolute;left:0;top:38px;z-index:20;min-width:165px;
+  background:#111a30;border:1px solid var(--line);border-radius:12px;
+  padding:6px;box-shadow:0 12px 30px rgba(0,0,0,.45)
+}
+.more-menu button{
+  display:block;width:100%;text-align:left;background:transparent;
+  font-size:13px;padding:8px 10px;border-radius:8px
+}
+.more-menu button:hover{background:rgba(255,255,255,.08)}
 .prompt-packs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
 .pack-btn{font-size:12px;padding:6px 11px;border-radius:999px;background:rgba(20,30,56,.85);border:1px solid var(--line)}
 .menu-search{width:100%;padding:10px 12px;margin:0 0 10px;border-radius:12px;border:1px solid var(--line);background:#1b2844;color:#fff}
@@ -346,6 +363,26 @@ let currentChatId = String(Date.now());
 let voiceLanguage = localStorage.getItem('freeai_language') || 'en-US';
 let serverOffline = false;
 
+const ICONS = {
+  like: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11v10H4a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1h3zm0 0 3.2-7.1A2 2 0 0 1 12 3h.5a1.5 1.5 0 0 1 1.5 1.5V9h5.2a2 2 0 0 1 1.96 2.4l-1.2 6A2 2 0 0 1 17.5 19H7"/></svg>',
+  dislike: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 13V3h3a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-3zm0 0-3.2 7.1A2 2 0 0 1 12 21h-.5a1.5 1.5 0 0 1-1.5-1.5V15H4.8a2 2 0 0 1-1.96-2.4l1.2-6A2 2 0 0 1 6.5 5H17"/></svg>',
+  regen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>',
+  copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+  more: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>'
+};
+
+function makeIconBtn(svg, title, onClick) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "icon-btn";
+  b.title = title;
+  b.setAttribute("aria-label", title);
+  b.innerHTML = svg;
+  b.onclick = onClick;
+  return b;
+}
+
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function formatMarkdown(text){
   let h=esc(text);
@@ -447,14 +484,6 @@ function downloadEdited(){
   triggerDownload(canvas.toDataURL(mime,0.92),`free-ai-edited.${ext}`);
 }
 
-function copyText(text,btn){
-  navigator.clipboard?.writeText(text).then(()=>{
-    const prev=btn.textContent;
-    btn.textContent='✓ Copied';
-    setTimeout(()=>{btn.textContent=prev;},1200);
-  });
-}
-
 function regenerateLast(){
   const lastUser=[...history].reverse().find(m=>m.role==='user');
   if(!lastUser)return;
@@ -477,28 +506,59 @@ function add(text, who, extra = "") {
     const bar = document.createElement("div");
     bar.className = "msg-actions";
 
-    const speakBtn = document.createElement("button");
-    speakBtn.type = "button";
-    speakBtn.textContent = "🔊 Listen";
-    speakBtn.onclick = () => speak(text);
+    const likeBtn = makeIconBtn(ICONS.like, "Good response", () => {
+      likeBtn.classList.toggle("active");
+      dislikeBtn.classList.remove("active");
+    });
+    const dislikeBtn = makeIconBtn(ICONS.dislike, "Bad response", () => {
+      dislikeBtn.classList.toggle("active");
+      likeBtn.classList.remove("active");
+    });
+    const regenBtn = makeIconBtn(ICONS.regen, "Regenerate", regenerateLast);
+    const copyBtn = makeIconBtn(ICONS.copy, "Copy", () => {
+      navigator.clipboard?.writeText(text);
+      copyBtn.innerHTML = ICONS.check;
+      copyBtn.classList.add("active");
+      setTimeout(() => {
+        copyBtn.innerHTML = ICONS.copy;
+        copyBtn.classList.remove("active");
+      }, 1200);
+    });
 
-    const copyBtn = document.createElement("button");
-    copyBtn.type = "button";
-    copyBtn.textContent = "📋 Copy";
-    copyBtn.onclick = () => copyText(text, copyBtn);
+    const moreBtn = makeIconBtn(ICONS.more, "More options", (e) => {
+      e.stopPropagation();
+      const existing = bar.querySelector(".more-menu");
+      document.querySelectorAll(".more-menu").forEach(m => m.remove());
+      if (existing) return;
 
-    const regenBtn = document.createElement("button");
-    regenBtn.type = "button";
-    regenBtn.textContent = "↻ Regenerate";
-    regenBtn.onclick = regenerateLast;
+      const menu = document.createElement("div");
+      menu.className = "more-menu";
 
-    bar.append(speakBtn, copyBtn, regenBtn);
+      const listen = document.createElement("button");
+      listen.type = "button";
+      listen.textContent = "🔊 Listen";
+      listen.onclick = () => { speak(text); menu.remove(); };
+
+      const exp = document.createElement("button");
+      exp.type = "button";
+      exp.textContent = "⬇ Export chat (.txt)";
+      exp.onclick = () => { exportCurrentChat(); menu.remove(); };
+
+      menu.append(listen, exp);
+      bar.appendChild(menu);
+    });
+
+    bar.append(likeBtn, dislikeBtn, regenBtn, copyBtn, moreBtn);
     d.appendChild(bar);
   }
   messagesEl.appendChild(d);
   d.scrollIntoView({ behavior: "smooth", block: "end" });
   return d;
 }
+
+document.addEventListener("click", () => {
+  document.querySelectorAll(".more-menu").forEach(m => m.remove());
+});
 
 function addImage(src, caption, who = "bot") {
   const d = document.createElement("div");
