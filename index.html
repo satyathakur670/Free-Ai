@@ -209,6 +209,15 @@ code{background:rgba(7,11,22,.85);padding:2px 6px;border-radius:6px;font-family:
 }
 .history-item:hover{background:rgba(41,60,104,.75)}
 
+/* Zero-API Upgrade Styles */
+.msg-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.msg-actions button{font-size:12px;padding:6px 10px;border-radius:10px}
+.prompt-packs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+.pack-btn{font-size:12px;padding:6px 11px;border-radius:999px;background:rgba(20,30,56,.85);border:1px solid var(--line)}
+.menu-search{width:100%;padding:10px 12px;margin:0 0 10px;border-radius:12px;border:1px solid var(--line);background:#1b2844;color:#fff}
+.menu-row{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.menu-row button{font-size:13px;padding:8px 12px}
+
 @media(max-width:560px){
   .wrap{padding:10px}
   header{padding:10px 12px;border-radius:16px}
@@ -245,6 +254,11 @@ code{background:rgba(7,11,22,.85);padding:2px 6px;border-radius:6px;font-family:
 
     <div id="historyPage" class="menu-section" hidden>
       <h3>Chat History</h3>
+      <input id="historySearch" class="menu-search" type="search" placeholder="Search saved chats…" oninput="renderHistory()">
+      <div class="menu-row">
+        <button type="button" onclick="exportCurrentChat()">⬇ Export Chat (.txt)</button>
+        <button type="button" onclick="clearAllHistory()">🗑 Clear All</button>
+      </div>
       <div id="historyList"></div>
       <button type="button" onclick="showMenuPage('home')">← Back</button>
     </div>
@@ -275,6 +289,13 @@ code{background:rgba(7,11,22,.85);padding:2px 6px;border-radius:6px;font-family:
 <div class="chips"><button class="chip" onclick="quick('Help me learn English')">📚 Study</button><button class="chip" onclick="quick('Write a good email for me')">✍️ Writing help</button><button class="chip" onclick="quick('Give me a new idea')">💡 Ideas</button></div></section>
 <div class="messages" id="messages" aria-live="polite"></div></main>
 <div>
+  <div class="prompt-packs" aria-label="Quick prompts">
+    <button type="button" class="pack-btn" onclick="applyPack('Translate this to clear Hindi & English:\n')">🌐 Translate</button>
+    <button type="button" class="pack-btn" onclick="applyPack('Summarize this in short bullet points:\n')">📝 Summarize</button>
+    <button type="button" class="pack-btn" onclick="applyPack('Write a polite professional email for:\n')">✉️ Email</button>
+    <button type="button" class="pack-btn" onclick="applyPack('Explain this simply like I am a beginner:\n')">🎓 Explain</button>
+  </div>
+
   <div class="mode-bar">
     <button id="modeAnalyze" type="button" class="mode-btn active" onclick="setMode('analyze')">Analyze</button>
     <button id="modeEdit" type="button" class="mode-btn" onclick="setMode('edit')">Free Photo Edit (₹0)</button>
@@ -289,7 +310,14 @@ code{background:rgba(7,11,22,.85);padding:2px 6px;border-radius:6px;font-family:
     <canvas id="editCanvas" style="max-width:100%;max-height:260px;border-radius:12px;display:none;margin:0 auto 10px;background:#0b1020"></canvas>
     <div class="editor-actions">
       <button type="button" onclick="rotatePhoto()">↻ Rotate 90°</button>
+      <button type="button" onclick="flipPhoto()">⇄ Flip</button>
       <button type="button" onclick="resetEditor()">↺ Reset</button>
+      <input id="watermarkText" type="text" placeholder="Watermark (optional)" oninput="renderCanvas()" style="flex:1;min-width:140px;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:#18243e;color:#fff;font-size:13px">
+      <select id="exportFormat" style="padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:#18243e;color:#fff;font-size:13px">
+        <option value="image/png">PNG</option>
+        <option value="image/jpeg">JPG</option>
+        <option value="image/webp">WebP</option>
+      </select>
       <button type="button" onclick="downloadEdited()">⬇ Download</button>
     </div>
   </div>
@@ -313,7 +341,7 @@ code{background:rgba(7,11,22,.85);padding:2px 6px;border-radius:6px;font-family:
 </div>
 <script>
 const messagesEl=document.getElementById('messages'), box=document.getElementById('prompt'), sendBtn=document.getElementById('send');
-let history=[], imageData=null, mode='analyze', rotation=0, sourceImg=null;
+let history=[], imageData=null, mode='analyze', rotation=0, flipX=1, sourceImg=null;
 let currentChatId = String(Date.now());
 let voiceLanguage = localStorage.getItem('freeai_language') || 'en-US';
 let serverOffline = false;
@@ -330,8 +358,14 @@ function cleanForSpeech(text){
 }
 function autoGrow(){box.style.height='auto';box.style.height=Math.min(box.scrollHeight,140)+'px'}
 
+function applyPack(prefix){
+  box.value = prefix + box.value;
+  autoGrow();
+  box.focus();
+}
+
 function clearSelectedImage(){
-  imageData=null;sourceImg=null;rotation=0;
+  imageData=null;sourceImg=null;rotation=0;flipX=1;
   document.getElementById('preview').style.display='none';
   document.getElementById('editCanvas').style.display='none';
   document.getElementById('file').value='';
@@ -358,6 +392,7 @@ function renderCanvas(){
   const b=document.getElementById('brightness').value;
   const c=document.getElementById('contrast').value;
   const s=document.getElementById('saturate').value;
+  const wm=(document.getElementById('watermarkText')?.value || '').trim();
   const swap=rotation%180!==0;
   const maxDim=1280;
   let w=sourceImg.width, h=sourceImg.height;
@@ -369,18 +404,33 @@ function renderCanvas(){
   ctx.save();
   ctx.translate(canvas.width/2,canvas.height/2);
   ctx.rotate((rotation*Math.PI)/180);
+  ctx.scale(flipX,1);
   ctx.filter=`brightness(${b}%) contrast(${c}%) saturate(${s}%)`;
   ctx.drawImage(sourceImg,-w/2,-h/2,w,h);
   ctx.restore();
+
+  if(wm){
+    ctx.save();
+    ctx.font=`600 ${Math.max(16,Math.round(canvas.width*0.03))}px system-ui,sans-serif`;
+    ctx.fillStyle='rgba(255,255,255,0.72)';
+    ctx.textAlign='right';
+    ctx.textBaseline='bottom';
+    ctx.fillText(wm,canvas.width-16,canvas.height-14);
+    ctx.restore();
+  }
   canvas.style.display='block';
 }
 
 function rotatePhoto(){rotation=(rotation+90)%360;renderCanvas()}
+function flipPhoto(){flipX=flipX===1?-1:1;renderCanvas()}
 function resetEditor(){
   rotation=0;
+  flipX=1;
   document.getElementById('brightness').value=100;
   document.getElementById('contrast').value=100;
   document.getElementById('saturate').value=100;
+  const wmEl=document.getElementById('watermarkText');
+  if(wmEl)wmEl.value='';
   renderCanvas();
 }
 function triggerDownload(dataUrl,filename='free-ai-edited.png'){
@@ -392,7 +442,29 @@ function triggerDownload(dataUrl,filename='free-ai-edited.png'){
 function downloadEdited(){
   const canvas=document.getElementById('editCanvas');
   if(!sourceImg){alert('Please attach a photo first.');return;}
-  triggerDownload(canvas.toDataURL('image/png'));
+  const mime=document.getElementById('exportFormat')?.value || 'image/png';
+  const ext=mime==='image/jpeg'?'jpg':mime==='image/webp'?'webp':'png';
+  triggerDownload(canvas.toDataURL(mime,0.92),`free-ai-edited.${ext}`);
+}
+
+function copyText(text,btn){
+  navigator.clipboard?.writeText(text).then(()=>{
+    const prev=btn.textContent;
+    btn.textContent='✓ Copied';
+    setTimeout(()=>{btn.textContent=prev;},1200);
+  });
+}
+
+function regenerateLast(){
+  const lastUser=[...history].reverse().find(m=>m.role==='user');
+  if(!lastUser)return;
+  const text=typeof lastUser.content==='string'
+    ? lastUser.content
+    : (lastUser.content.find(p=>p.type==='text')?.text || '');
+  if(!text)return;
+  box.value=text;
+  autoGrow();
+  send();
 }
 
 function add(text, who, extra = "") {
@@ -402,13 +474,26 @@ function add(text, who, extra = "") {
   content.innerHTML = formatMarkdown(text);
   d.appendChild(content);
   if (who === "bot" && text !== "Preparing response…") {
+    const bar = document.createElement("div");
+    bar.className = "msg-actions";
+
     const speakBtn = document.createElement("button");
     speakBtn.type = "button";
     speakBtn.textContent = "🔊 Listen";
-    speakBtn.style.display = "block";
-    speakBtn.style.marginTop = "10px";
     speakBtn.onclick = () => speak(text);
-    d.appendChild(speakBtn);
+
+    const copyBtn = document.createElement("button");
+    copyBtn.type = "button";
+    copyBtn.textContent = "📋 Copy";
+    copyBtn.onclick = () => copyText(text, copyBtn);
+
+    const regenBtn = document.createElement("button");
+    regenBtn.type = "button";
+    regenBtn.textContent = "↻ Regenerate";
+    regenBtn.onclick = regenerateLast;
+
+    bar.append(speakBtn, copyBtn, regenBtn);
+    d.appendChild(bar);
   }
   messagesEl.appendChild(d);
   d.scrollIntoView({ behavior: "smooth", block: "end" });
@@ -525,7 +610,8 @@ async function send(){
   if(mode==='edit'){
     if(!sourceImg){alert('Please attach a photo first to edit.');return;}
     const canvas=document.getElementById('editCanvas');
-    const outUrl=canvas.toDataURL('image/png');
+    const mime=document.getElementById('exportFormat')?.value || 'image/png';
+    const outUrl=canvas.toDataURL(mime,0.92);
     document.getElementById('welcome').style.display='none';
     add((text||'Local photo edit')+'\n🎨 Free Canvas Edit','user');
     addImage(outUrl,text||'Saved in browser (no API used).','bot');
@@ -664,11 +750,16 @@ function saveCurrentChat(){
 
 function renderHistory(){
   const list=document.getElementById('historyList');
-  const chats=getSavedChats();
+  const q=(document.getElementById('historySearch')?.value || '').trim().toLowerCase();
+  const chats=getSavedChats().filter(c =>
+    !q ||
+    (c.title || '').toLowerCase().includes(q) ||
+    (c.messages || []).some(m => (m.text || '').toLowerCase().includes(q))
+  );
   list.innerHTML='';
 
   if(!chats.length){
-    list.textContent='No saved chats yet.';
+    list.textContent=q?'No matching chats.':'No saved chats yet.';
     return;
   }
 
@@ -687,6 +778,28 @@ function renderHistory(){
 
     list.appendChild(item);
   });
+}
+
+function exportCurrentChat(){
+  const entries=[...messagesEl.children].map(el=>({
+    who:el.classList.contains('user')?'You':'FREE AI',
+    text:el.firstElementChild?.innerText || ''
+  })).filter(x=>x.text && x.text!=='Preparing response…');
+  if(!entries.length){alert('Nothing to export yet.');return;}
+  const body=entries.map(e=>`[${e.who}]\n${e.text}\n`).join('\n---\n\n');
+  const blob=new Blob([body],{type:'text/plain;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download=`free-ai-chat-${currentChatId}.txt`;
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+function clearAllHistory(){
+  if(!confirm('Delete all saved chats from this browser?'))return;
+  localStorage.removeItem('freeai_chats');
+  renderHistory();
 }
 
 function rebuildHistoryFromEntries(entries){
