@@ -57,7 +57,8 @@ header small{color:var(--muted);display:block;font-size:12px}
 #status{
   margin-left:auto;color:#a8e8c3;font-size:12px;
   padding:6px 10px;border-radius:999px;
-  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);
+  cursor:pointer;user-select:none
 }
 
 main{flex:1;display:flex;flex-direction:column;padding:24px 0 16px}
@@ -224,7 +225,7 @@ code{background:rgba(7,11,22,.85);padding:2px 6px;border-radius:6px;font-family:
     <h1>FREE AI</h1>
     <small>Your AI Assistant</small>
   </div>
-  <span id="status">● Checking…</span>
+  <span id="status" title="Tap to retry server check" onclick="check()">● Checking…</span>
   <button type="button" onclick="openMenu()" aria-label="Open menu">☰</button>
 </header>
 
@@ -306,12 +307,15 @@ code{background:rgba(7,11,22,.85);padding:2px 6px;border-radius:6px;font-family:
     </button>
     <button class="send" id="send" type="button" title="Send" onclick="send()">➤</button>
   </div>
-  <div class="hint">AI responses may contain mistakes. Free Photo Edit runs locally in your browser (no API quota used).</div>
+  <div class="hint">AI responses may contain mistakes. Free Photo Edit runs locally in your browser (no API quota used). Tap status to retry.</div>
 </div>
 </div>
 <script>
 const messagesEl=document.getElementById('messages'), box=document.getElementById('prompt'), sendBtn=document.getElementById('send');
 let history=[], imageData=null, mode='analyze', rotation=0, sourceImg=null;
+let currentChatId = String(Date.now());
+let voiceLanguage = localStorage.getItem('freeai_language') || 'en-US';
+let serverOffline = false;
 
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function formatMarkdown(text){
@@ -438,6 +442,10 @@ function addImage(src, caption, who = "bot") {
   d.scrollIntoView({ behavior: "smooth", block: "end" });
 }
 
+function detectSpeechLang(text) {
+  return /[\u0900-\u097F]/.test(String(text)) ? "hi-IN" : voiceLanguage;
+}
+
 function speak(text) {
   if (!("speechSynthesis" in window)) {
     add("Voice output is not supported in your browser.", "bot", "error");
@@ -445,27 +453,44 @@ function speak(text) {
   }
   window.speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(cleanForSpeech(text));
-  utterance.lang = voiceLanguage;
+  utterance.lang = detectSpeechLang(text);
   utterance.rate = 1;
   window.speechSynthesis.speak(utterance);
 }
 
 async function check() {
   const statusEl = document.getElementById('status');
+  statusEl.textContent = '● Checking…';
+  statusEl.style.color = '#ffd28a';
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
   try {
     const response = await fetch("/api/health", {
       method: "GET",
-      cache: "no-store"
+      cache: "no-store",
+      signal: controller.signal
     });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();
+    serverOffline = false;
     statusEl.textContent = data.configured ? '● AI Ready' : '● API Setup Pending';
     statusEl.style.color = data.configured ? '#a8e8c3' : '#ffd28a';
   } catch {
-    statusEl.textContent = '● Server Offline';
+    serverOffline = true;
+    statusEl.textContent = '● Server Offline (Retry)';
     statusEl.style.color = '#ffb9b9';
+  } finally {
+    clearTimeout(timer);
   }
 }
+
+window.addEventListener("online", () => check());
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && serverOffline) check();
+});
+setInterval(() => {
+  if (serverOffline && !document.hidden) check();
+}, 15000);
 
 function quick(t){box.value=t;autoGrow();send()}
 
@@ -531,11 +556,13 @@ async function send(){
     if(!r.ok)throw new Error(data.error||'Something went wrong.');
     add(data.reply,'bot');
     history.push({role:'assistant',content:data.reply});
+    serverOffline=false;
     saveCurrentChat();
   }catch(e){
     wait.remove();
     add(e.message||'Connection issue.','bot','error');
     history.pop();
+    check();
   }finally{
     sendBtn.disabled=false;
     box.focus();
@@ -563,10 +590,6 @@ function voice() {
 }
 
 // FREE AI MENU AND CHAT HISTORY
-
-let currentChatId = String(Date.now());
-let voiceLanguage = localStorage.getItem('freeai_language') || 'en-US';
-
 function openMenu(){
   document.getElementById('menuBackdrop').style.display='block';
   showMenuPage('home');
@@ -665,18 +688,27 @@ function renderHistory(){
   });
 }
 
+function rebuildHistoryFromEntries(entries){
+  history = entries
+    .filter((m) => m && m.text && !m.text.includes("Saved in browser (no API used)."))
+    .map((m) => ({
+      role: m.who === "user" ? "user" : "assistant",
+      content: m.text.replace(/\n📷 Photo attached$/u, "")
+    }));
+}
+
 function loadChat(id){
   const chat=getSavedChats().find(c=>c.id===id);
   if(!chat)return;
 
   messagesEl.innerHTML='';
-  history=[];
-
   chat.messages.forEach(m=>{
     add(m.text,m.who);
   });
+  rebuildHistoryFromEntries(chat.messages);
 
   currentChatId=id;
+  clearSelectedImage();
   document.getElementById('welcome').style.display='none';
   closeMenu();
 }
