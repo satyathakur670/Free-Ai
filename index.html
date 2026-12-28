@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#090d1a">
-  <title>FREE AI V2</title>
+  <title>FREE AI V2.0-final</title>
   <link rel="icon" href="/image.png">
   <link rel="manifest" href="/manifest.json">
   <meta name="mobile-web-app-capable" content="yes">
@@ -16,10 +16,10 @@
   <style>
     :root{
       color-scheme:dark;
-      --bg:#070b16;
-      --panel:rgba(18,26,48,.76);
-      --panel-strong:rgba(22,32,60,.94);
-      --line:rgba(138,164,224,.2);
+      --bg:#060a14;
+      --panel:rgba(16,24,46,.76);
+      --panel-strong:rgba(20,30,58,.94);
+      --line:rgba(138,164,224,.22);
       --text:#f6f8ff;
       --muted:#aebad6;
       --a:#7c6cff;
@@ -38,26 +38,41 @@
     *{box-sizing:border-box}
     html,body{margin:0;height:100%;background:var(--bg);font:var(--font-scale)/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--text);overflow:hidden}
 
+    /* 8. Aurora Background + Glow Orbs + Moving Lights */
     body::before,body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-2}
     body::before{
       background:
-        radial-gradient(900px 520px at 14% -8%,color-mix(in srgb,var(--a) 34%,transparent),transparent 62%),
-        radial-gradient(760px 480px at 88% 6%,color-mix(in srgb,var(--b) 24%,transparent),transparent 60%),
+        radial-gradient(780px 460px at 14% 8%,color-mix(in srgb,var(--a) 38%,transparent),transparent 62%),
+        radial-gradient(700px 440px at 88% 18%,color-mix(in srgb,var(--b) 30%,transparent),transparent 60%),
+        radial-gradient(820px 540px at 52% 106%,color-mix(in srgb,var(--a) 26%,transparent),transparent 65%),
         linear-gradient(180deg,var(--bg) 0%,color-mix(in srgb,var(--bg) 88%,var(--a)) 100%);
+      animation:auroraMove 13s ease-in-out infinite alternate;
     }
     body::after{
-      background-image:linear-gradient(rgba(148,163,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,255,.04) 1px,transparent 1px);
+      background-image:linear-gradient(rgba(148,163,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,255,.045) 1px,transparent 1px);
       background-size:36px 36px;
-      mask-image:radial-gradient(ellipse at 50% 25%,#000 28%,transparent 82%);
+      mask-image:radial-gradient(ellipse at 50% 30%,#000 28%,transparent 82%);
       z-index:-1;
+    }
+    @keyframes auroraMove{
+      0%{transform:translate3d(0,0,0) scale(1);filter:hue-rotate(0deg)}
+      100%{transform:translate3d(-2%,2%,0) scale(1.04);filter:hue-rotate(18deg)}
     }
     .no-anim *,.no-anim *::before,.no-anim *::after{animation:none!important;transition:none!important}
 
+    /* 7. Slide-in Sidebar (Desktop + Mobile Drawer) */
+    #sideBackdrop{
+      display:none;position:fixed;inset:0;z-index:85;
+      background:rgba(2,6,18,.62);backdrop-filter:blur(5px)
+    }
+    #sideBackdrop.open{display:block}
     #sidebar{
-      position:fixed;left:16px;top:16px;bottom:16px;width:236px;
-      background:var(--panel-strong);backdrop-filter:blur(18px);
+      position:fixed;left:16px;top:16px;bottom:16px;width:242px;
+      background:var(--panel-strong);backdrop-filter:blur(20px);
       border:1px solid var(--line);border-radius:24px;padding:18px 14px;
-      display:flex;flex-direction:column;gap:8px;z-index:60
+      display:flex;flex-direction:column;gap:8px;z-index:95;
+      box-shadow:0 20px 50px rgba(0,0,0,.42);
+      transition:transform .28s cubic-bezier(.22,1,.36,1)
     }
     .side-brand{display:flex;align-items:center;gap:10px;padding:4px 6px 12px}
     .side-brand img{width:36px;height:36px;border-radius:12px;object-fit:cover}
@@ -65,21 +80,22 @@
     #sidebar button{
       width:100%;padding:10px 12px;border-radius:13px;background:rgba(124,108,255,.1);
       border:1px solid transparent;color:var(--text);text-align:left;font-size:14px;cursor:pointer;
-      transition:background .15s ease, color .15s ease
+      transition:transform .16s ease,background .16s ease,color .16s ease
     }
-    #sidebar button:hover{background:linear-gradient(135deg,var(--a),var(--b));color:#fff}
+    #sidebar button:hover{background:linear-gradient(135deg,var(--a),var(--b));color:#fff;transform:translateX(3px)}
     .side-foot{margin-top:auto;font-size:12px;color:var(--muted);padding:8px 10px;border-top:1px solid var(--line)}
 
     .wrap{
       max-width:920px;height:100dvh;min-height:0;
-      margin:0 auto 0 268px;display:flex;flex-direction:column;
+      margin:0 auto 0 274px;display:flex;flex-direction:column;
       padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));overflow:hidden
     }
     .compact .msg{padding:8px 12px;font-size:.94em}
 
     header{
       display:flex;align-items:center;gap:10px;padding:10px 14px;flex-shrink:0;
-      background:var(--panel);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:18px
+      background:var(--panel);backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:18px;
+      box-shadow:0 10px 28px rgba(0,0,0,.22)
     }
     header h1{font-size:19px;margin:0;white-space:nowrap}
     header small{color:var(--muted);display:block;font-size:11px}
@@ -91,40 +107,61 @@
 
     main{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;padding:14px 2px 12px;-webkit-overflow-scrolling:touch}
 
-    /* Compact Welcome Card */
+    /* 4. Welcome Card (Bigger Gradient Robot + Animation) */
     .welcome{
-      text-align:center;margin:auto;padding:18px 16px;
-      background:var(--panel);backdrop-filter:blur(14px);
-      border:1px solid var(--line);border-radius:20px;max-width:440px;width:100%;
-      box-shadow:0 12px 32px rgba(0,0,0,.22)
+      text-align:center;margin:auto;padding:24px 20px;
+      background:var(--panel);backdrop-filter:blur(16px);
+      border:1px solid var(--line);border-radius:24px;max-width:460px;width:100%;
+      box-shadow:0 16px 40px rgba(0,0,0,.28)
     }
     .orb{
-      width:52px;height:52px;margin:0 auto 8px;border-radius:16px;display:grid;place-items:center;font-size:28px;
-      background:radial-gradient(circle at 30% 30%,color-mix(in srgb,var(--a) 42%,transparent),color-mix(in srgb,var(--b) 22%,transparent));
-      border:1px solid var(--line)
+      width:78px;height:78px;margin:0 auto 12px;border-radius:26px;display:grid;place-items:center;font-size:44px;
+      background:linear-gradient(135deg,color-mix(in srgb,var(--a) 55%,transparent),color-mix(in srgb,var(--b) 45%,transparent));
+      border:1px solid rgba(255,255,255,.22);
+      box-shadow:0 12px 30px color-mix(in srgb,var(--a) 35%,transparent);
+      animation:orbFloat 3s ease-in-out infinite
     }
-    .welcome h2{font-size:21px;margin:4px 0}
+    @keyframes orbFloat{
+      0%,100%{transform:translateY(0) scale(1)}
+      50%{transform:translateY(-7px) scale(1.04)}
+    }
+    .welcome h2{font-size:22px;margin:4px 0}
     .welcome p{font-size:13px;margin:0;color:var(--muted)}
-    .chips{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:14px}
-    .chip{border:1px solid var(--line);background:var(--panel-strong);color:var(--text);border-radius:999px;padding:7px 12px;cursor:pointer;font-size:12px}
+    .chips{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+    .chip{
+      border:1px solid var(--line);background:rgba(255,255,255,.07);backdrop-filter:blur(10px);
+      color:var(--text);border-radius:999px;padding:7px 13px;cursor:pointer;font-size:12px;
+      transition:transform .16s ease,border-color .16s ease,background .16s ease
+    }
+    .chip:hover{transform:translateY(-2px);border-color:var(--b);background:rgba(124,108,255,.18)}
 
-    /* Compact ChatGPT / Gemini Style Bubbles */
+    /* 1 & 2. Compact User Bubble + AI Bubble with Left Border Glow */
     .messages{display:flex;flex-direction:column;gap:14px}
     .msg-wrap{display:flex;flex-direction:column;max-width:86%;gap:5px}
     .msg-wrap.user-wrap{align-self:flex-end;align-items:flex-end}
     .msg-wrap.bot-wrap{align-self:flex-start;align-items:flex-start}
 
+    .reply-quote{
+      font-size:11px;color:var(--muted);padding:4px 9px;border-radius:10px;
+      background:rgba(255,255,255,.05);border-left:2px solid var(--b);max-width:100%;
+      white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+    }
     .msg{
-      width:fit-content;max-width:100%;padding:10px 14px;border-radius:18px;
-      line-height:1.58;overflow-wrap:anywhere;margin:0
+      display:inline-block;width:fit-content;max-width:100%;
+      line-height:1.54;overflow-wrap:anywhere;margin:0;user-select:text
     }
     .msg.user{
+      padding:8px 13px;
       background:linear-gradient(135deg,var(--a),#4f46e5);color:#fff;
-      border-radius:18px 18px 5px 18px;box-shadow:0 6px 18px rgba(79,70,229,.28)
+      border-radius:16px 16px 4px 16px;
+      box-shadow:0 6px 18px rgba(79,70,229,.32)
     }
     .msg.bot{
+      padding:9px 13px;
       background:var(--panel);border:1px solid var(--line);
-      border-radius:18px 18px 18px 5px;backdrop-filter:blur(12px)
+      border-left:3px solid color-mix(in srgb,var(--b) 78%,var(--a));
+      border-radius:6px 18px 18px 18px;backdrop-filter:blur(14px);
+      box-shadow:0 8px 24px rgba(0,0,0,.22),-4px 0 18px color-mix(in srgb,var(--b) 22%,transparent)
     }
     .pinned-msg{outline:2px solid var(--b)}
     .error{color:#ff8a8a;border-color:rgba(248,113,113,.45)}
@@ -132,35 +169,53 @@
     .msg-body p{margin:0 0 6px}
     .msg-body p:last-child{margin-bottom:0}
 
-    /* Action Buttons Outside Bubble (Glass + Hover + Ripple) */
-    .msg-actions{display:flex;gap:6px;flex-wrap:wrap;margin:0 2px;padding:0;align-items:center}
+    /* 9. Blinking Cursor during Streaming */
+    .streaming .msg-body::after{
+      content:"▍";display:inline-block;margin-left:2px;color:var(--b);
+      animation:cursorBlink .78s steps(1) infinite
+    }
+    @keyframes cursorBlink{0%,49%{opacity:1}50%,100%{opacity:0}}
+
+    /* 3. Horizontal Glass Action Toolbar + Hover Glow + Ripple */
+    .msg-actions{
+      display:flex;gap:6px;flex-wrap:wrap;margin:0 2px;padding:3px 6px;
+      border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);
+      backdrop-filter:blur(10px);align-items:center
+    }
     .icon-btn{
-      position:relative;overflow:hidden;width:30px;height:30px;padding:0;
-      border-radius:10px;background:rgba(255,255,255,.06);backdrop-filter:blur(10px);
+      position:relative;overflow:hidden;width:29px;height:29px;padding:0;
+      border-radius:9px;background:rgba(255,255,255,.06);
       border:1px solid rgba(255,255,255,.12);color:var(--muted);
-      display:grid;place-items:center;cursor:pointer;font-size:13px;
-      transition:transform .16s ease, background .16s ease, color .16s ease, border-color .16s ease
+      display:grid;place-items:center;cursor:pointer;font-size:12.5px;
+      transition:transform .16s ease,background .16s ease,color .16s ease,border-color .16s ease,box-shadow .16s ease
     }
     [data-theme="light"] .icon-btn{background:rgba(15,23,42,.05);border-color:rgba(15,23,42,.12);color:#475569}
     .icon-btn:hover{
-      transform:translateY(-2px);background:rgba(124,108,255,.2);
-      border-color:color-mix(in srgb,var(--b) 55%,transparent);color:#fff;
-      box-shadow:0 6px 14px rgba(0,0,0,.22)
+      transform:translateY(-2px);background:rgba(124,108,255,.24);
+      border-color:var(--b);color:#fff;box-shadow:0 0 14px color-mix(in srgb,var(--b) 45%,transparent)
     }
     .icon-btn:active{transform:scale(.92)}
     .icon-btn.active{border-color:var(--b);color:var(--b);background:rgba(34,211,238,.16)}
     .icon-btn svg{width:15px;height:15px;display:block}
     .icon-btn::after{
       content:"";position:absolute;inset:0;
-      background:radial-gradient(circle,rgba(255,255,255,.35) 10%,transparent 70%);
-      transform:scale(0);opacity:0;transition:transform .35s ease, opacity .45s ease
+      background:radial-gradient(circle,rgba(255,255,255,.38) 12%,transparent 72%);
+      transform:scale(0);opacity:0;transition:transform .35s ease,opacity .45s ease
     }
     .icon-btn:active::after{transform:scale(2.4);opacity:1;transition:0s}
 
     .dock{flex-shrink:0;display:flex;flex-direction:column;gap:6px;padding-top:6px}
+
+    /* 5. Glass Chip Style Quick Buttons */
     .prompt-packs{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
     .prompt-packs::-webkit-scrollbar{display:none}
-    .pack-btn{flex-shrink:0;font-size:12px;padding:6px 11px;border-radius:999px;background:var(--panel-strong);border:1px solid var(--line);color:var(--text)}
+    .pack-btn{
+      flex-shrink:0;font-size:12px;padding:6px 12px;border-radius:999px;
+      background:rgba(255,255,255,.07);backdrop-filter:blur(12px);
+      border:1px solid rgba(255,255,255,.16);color:var(--text);
+      transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease
+    }
+    .pack-btn:hover{transform:translateY(-1.5px);border-color:var(--b);box-shadow:0 6px 16px rgba(0,0,0,.22)}
 
     .mode-bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
     .mode-btn{font-size:12px;padding:6px 12px;border-radius:11px;background:var(--panel-strong);border:1px solid var(--line);color:var(--text)}
@@ -171,16 +226,24 @@
     .editor-panel label{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--muted)}
     .editor-actions{display:flex;gap:6px;flex-wrap:wrap}
 
+    /* 6. Composer + Enhanced Hover Glow on +, Mic, Send */
     .composer{
-      background:var(--panel-strong);border:1px solid var(--line);border-radius:20px;
-      padding:6px 8px;display:flex;gap:6px;align-items:flex-end
+      background:var(--panel-strong);backdrop-filter:blur(18px);border:1px solid var(--line);
+      border-radius:20px;padding:6px 8px;display:flex;gap:6px;align-items:flex-end;
+      box-shadow:0 12px 32px rgba(0,0,0,.26)
     }
     textarea{flex:1;min-width:0;resize:none;max-height:110px;min-height:38px;border:0;outline:0;background:transparent;color:var(--text);font:inherit;padding:8px 6px}
     textarea::placeholder{color:var(--muted);opacity:.78}
-    button{border:0;border-radius:12px;padding:9px 12px;background:rgba(124,108,255,.18);color:var(--text);font-size:14px;cursor:pointer;flex-shrink:0}
+    button{
+      border:0;border-radius:12px;padding:9px 12px;background:rgba(124,108,255,.18);color:var(--text);
+      font-size:14px;cursor:pointer;flex-shrink:0;
+      transition:transform .16s ease,box-shadow .16s ease,filter .16s ease
+    }
+    .composer button:hover{transform:translateY(-2px);box-shadow:0 0 14px color-mix(in srgb,var(--a) 45%,transparent)}
     button.send{background:linear-gradient(135deg,var(--a),var(--b));color:#fff;font-weight:700}
+    button.send:hover{box-shadow:0 0 18px color-mix(in srgb,var(--b) 55%,transparent)}
     button:disabled{opacity:.45;cursor:wait}
-    #voiceBtn.listening{background:#d93848;color:#fff}
+    #voiceBtn.listening{background:#d93848;color:#fff;box-shadow:0 0 16px rgba(217,56,72,.6)}
 
     #file{display:none}
     .attach-strip{display:flex;gap:8px;align-items:center}
@@ -191,12 +254,22 @@
     pre{position:relative;border-radius:12px;overflow:auto;background:#0d1117;padding:12px;color:#e6edf3;margin:8px 0;border:1px solid rgba(255,255,255,.08)}
     .copy-btn{position:absolute;top:8px;right:8px;padding:4px 10px;border-radius:6px;font-size:12px;background:#232b3b;color:#fff}
 
-    #menuBackdrop,#lightbox{display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.68);backdrop-filter:blur(6px)}
+    /* 10. Long-Press Message Sheet + Menu + Lightbox */
+    #menuBackdrop,#lightbox,#msgSheetBackdrop{display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.68);backdrop-filter:blur(6px)}
     #appMenu{
       position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
       width:min(94%,480px);max-height:84vh;overflow:auto;
       background:var(--panel-strong);color:var(--text);border:1px solid var(--line);border-radius:22px;padding:20px
     }
+    #msgSheet{
+      position:fixed;left:50%;bottom:16px;transform:translateX(-50%);
+      width:min(94%,420px);background:var(--panel-strong);border:1px solid var(--line);
+      border-radius:22px;padding:14px;display:grid;grid-template-columns:repeat(2,1fr);gap:8px;
+      box-shadow:0 20px 50px rgba(0,0,0,.5)
+    }
+    #msgSheet button{text-align:left;padding:11px 13px;border-radius:13px;background:rgba(124,108,255,.14)}
+    #msgSheet .sheet-cancel{grid-column:1 / -1;text-align:center;background:rgba(255,255,255,.08)}
+
     .menu-close{float:right}
     .menu-item{display:block;width:100%;text-align:left;padding:12px 14px;margin:7px 0;border:1px solid var(--line);background:rgba(124,108,255,.12);border-radius:14px}
     .menu-search,.menu-select,.menu-input{width:100%;padding:9px 11px;margin:6px 0 10px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--text)}
@@ -206,26 +279,32 @@
     #lightbox img{max-width:92vw;max-height:86vh;border-radius:14px;display:block;margin:auto;position:relative;top:50%;transform:translateY(-50%)}
 
     @media(max-width:860px){
-      #sidebar{display:none}
+      #sidebar{
+        left:0;top:0;bottom:0;width:min(80vw,280px);border-radius:0 24px 24px 0;
+        transform:translateX(-105%)
+      }
+      #sidebar.open{transform:translateX(0)}
       .wrap{margin-left:0;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))}
       .msg-wrap{max-width:92%}
     }
   </style>
 </head>
 <body>
+  <div id="sideBackdrop" onclick="closeDrawer()"></div>
   <aside id="sidebar" aria-label="Sidebar">
     <div class="side-brand">
       <img src="/image.png" alt="FREE AI">
       <div class="side-logo">FREE AI V2</div>
     </div>
-    <button type="button" onclick="newChat()">➕ New Chat</button>
-    <button type="button" onclick="openMenuTo('history')">🕘 History</button>
-    <button type="button" onclick="openMenuTo('favorites')">⭐ Favorites & Pinned</button>
-    <button type="button" onclick="openMenuTo('gallery')">🖼️ Gallery</button>
-    <button type="button" onclick="openMenuTo('profile')">👤 Profile</button>
-    <button type="button" onclick="openMenuTo('settings')">⚙️ Settings & Tools</button>
-    <button type="button" onclick="openMenuTo('security')">🔐 Backup & Security</button>
-    <button type="button" onclick="openMenuTo('about')">ℹ️ About</button>
+    <button type="button" onclick="openDrawerMenu('home')">☰ Menu</button>
+    <button type="button" onclick="newChat()">💬 Chats (New)</button>
+    <button type="button" onclick="openDrawerMenu('favorites')">📌 Pinned</button>
+    <button type="button" onclick="openDrawerMenu('favorites')">⭐ Favorites</button>
+    <button type="button" onclick="openDrawerMenu('history')">🕘 History</button>
+    <button type="button" onclick="openDrawerMenu('gallery')">🖼️ Gallery</button>
+    <button type="button" onclick="openDrawerMenu('profile')">👤 Profile</button>
+    <button type="button" onclick="openDrawerMenu('settings')">⚙️ Settings</button>
+    <button type="button" onclick="openDrawerMenu('about')">ℹ️ About</button>
     <div class="side-foot" id="sideStats">Chats: 0 · Msgs: 0</div>
   </aside>
 
@@ -234,19 +313,19 @@
       <img src="/image.png" alt="FREE AI" style="width:42px;height:42px;border-radius:12px;object-fit:cover">
       <div>
         <h1>FREE AI</h1>
-        <small id="hdrSub">Guest · V2</small>
+        <small id="hdrSub">Guest · V2.0-final</small>
       </div>
       <div class="hdr-actions">
         <button type="button" id="installBtn" hidden onclick="installPWA()">📲</button>
         <span id="status" title="Tap to retry server check" onclick="check()">● Checking…</span>
-        <button type="button" onclick="openMenu()" aria-label="Open menu">☰</button>
+        <button type="button" onclick="toggleDrawer()" aria-label="Open sidebar">☰</button>
       </div>
     </header>
 
     <div id="menuBackdrop" onclick="closeMenu()">
       <div id="appMenu" onclick="event.stopPropagation()">
         <button class="menu-close" type="button" onclick="closeMenu()">✕</button>
-        <h2>✦ FREE AI V2</h2>
+        <h2>✦ FREE AI V2.0-final</h2>
 
         <div id="mainMenu">
           <button class="menu-item" type="button" onclick="newChat()">＋ New Chat</button>
@@ -364,11 +443,25 @@
         </div>
 
         <div id="aboutPage" class="menu-section" hidden>
-          <h3>About FREE AI V2</h3>
-          <p>Clean layout built on your existing single-file PWA.</p>
+          <h3>About FREE AI V2.0-final</h3>
+          <p>UI-locked monolithic PWA ready for History, Search, Folder & Memory upgrades.</p>
           <p>Free Photo Edit runs locally in your browser (₹0 API quota).</p>
           <button type="button" onclick="showMenuPage('home')">← Back</button>
         </div>
+      </div>
+    </div>
+
+    <!-- 10. Long-Press Message Menu -->
+    <div id="msgSheetBackdrop" onclick="closeMsgSheet()">
+      <div id="msgSheet" onclick="event.stopPropagation()">
+        <button type="button" onclick="sheetAction('copy')">📋 Copy</button>
+        <button type="button" onclick="sheetAction('edit')">✏️ Edit</button>
+        <button type="button" onclick="sheetAction('forward')">↪ Forward</button>
+        <button type="button" onclick="sheetAction('reply')">↩ Reply</button>
+        <button type="button" onclick="sheetAction('star')">⭐ Star</button>
+        <button type="button" onclick="sheetAction('pin')">📌 Pin</button>
+        <button type="button" onclick="sheetAction('delete')">🗑 Delete</button>
+        <button type="button" class="sheet-cancel" onclick="closeMsgSheet()">Cancel</button>
       </div>
     </div>
 
@@ -384,8 +477,8 @@
         </div>
       </section>
       <div class="messages" id="messages" aria-live="polite"></div>
-      <div class="msg-wrap bot-wrap" id="typingIndicator" style="display:none;margin-top:10px">
-        <div class="msg bot">⌨️ FREE AI is typing…</div>
+      <div class="msg-wrap bot-wrap" id="typingIndicator" style="display:none;margin-top:8px">
+        <div class="msg bot streaming"><span class="msg-body">Thinking</span></div>
       </div>
     </main>
 
@@ -435,7 +528,7 @@
         <button id="voiceBtn" type="button" title="Speak" onclick="voice()">🎤</button>
         <button class="send" id="send" type="button" title="Send" onclick="send()">➤</button>
       </div>
-      <div class="hint">AI responses may contain mistakes. Tools & search are inside Settings.</div>
+      <div class="hint">AI responses may contain mistakes. Long-press any message for menu.</div>
     </div>
   </div>
 
@@ -455,7 +548,8 @@
     const CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
 
     let history = [], imageData = null, attachedTextContext = '', mode = 'analyze';
-    let rotation = 0, flipX = 1, sourceImg = null;
+    let rotation = 0, flipX = 1, sourceImg = null, replyQuote = '';
+    let activeSheetWrap = null, activeSheetText = '';
     let currentChatId = String(Date.now());
     let voiceLanguage = localStorage.getItem('freeai_language') || 'en-US';
     let serverOffline = false, deferredInstall = null, recognition = null;
@@ -480,7 +574,7 @@
       document.documentElement.style.setProperty('--font-scale', prefs.fontSize || '16px');
       document.body.classList.toggle('compact', Boolean(prefs.compact));
       document.body.classList.toggle('no-anim', prefs.anim === false);
-      document.getElementById('hdrSub').textContent = `${profile.avatar} ${profile.name} · V2`;
+      document.getElementById('hdrSub').textContent = `${profile.avatar} ${profile.name} · V2.0-final`;
       updateStats();
     }
     function applySettingsFromUI() {
@@ -516,6 +610,47 @@
     }
     function autoGrow() { box.style.height = 'auto'; box.style.height = Math.min(box.scrollHeight, 110) + 'px'; }
     function applyPack(prefix) { box.value = prefix + box.value; autoGrow(); box.focus(); }
+
+    /* Sidebar Drawer Controls */
+    function toggleDrawer() {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('sideBackdrop');
+      const willOpen = !sb.classList.contains('open');
+      sb.classList.toggle('open', willOpen);
+      bd.classList.toggle('open', willOpen);
+    }
+    function closeDrawer() {
+      document.getElementById('sidebar').classList.remove('open');
+      document.getElementById('sideBackdrop').classList.remove('open');
+    }
+    function openDrawerMenu(page) { closeDrawer(); openMenuTo(page); }
+
+    /* Long-Press Sheet */
+    function openMsgSheet(wrap, text) {
+      activeSheetWrap = wrap;
+      activeSheetText = text;
+      document.getElementById('msgSheetBackdrop').style.display = 'block';
+    }
+    function closeMsgSheet() {
+      document.getElementById('msgSheetBackdrop').style.display = 'none';
+      activeSheetWrap = null;
+    }
+    function sheetAction(action) {
+      const wrap = activeSheetWrap;
+      const text = activeSheetText;
+      closeMsgSheet();
+      if (!wrap) return;
+      const bubble = wrap.querySelector('.msg');
+      const body = wrap.querySelector('.msg-body');
+      if (action === 'copy') navigator.clipboard?.writeText(text);
+      else if (action === 'edit') { box.value = text; autoGrow(); box.focus(); }
+      else if (action === 'forward') { newChat(); box.value = text; autoGrow(); box.focus(); }
+      else if (action === 'reply') { replyQuote = text.slice(0, 120); box.placeholder = `Replying: ${replyQuote}`; box.focus(); }
+      else if (action === 'star') { wrap.querySelector('.icon-btn[title="Favorite"]')?.classList.toggle('active'); saveFavoriteMsg(text, wrap.classList.contains('user-wrap') ? 'user' : 'bot'); }
+      else if (action === 'pin') { bubble?.classList.toggle('pinned-msg'); wrap.querySelector('.icon-btn[title="Pin"]')?.classList.toggle('active'); }
+      else if (action === 'delete') { wrap.remove(); if (prefs.autoSave) saveCurrentChat(); }
+    }
+
     function clearSelectedImage() {
       imageData = null; attachedTextContext = ''; sourceImg = null; rotation = 0; flipX = 1;
       document.getElementById('preview').style.display = 'none';
@@ -530,52 +665,31 @@
       document.getElementById('editorPanel').style.display = mode === 'edit' ? 'block' : 'none';
       if (mode === 'edit' && imageData) loadEditorImage(imageData);
     }
-    function loadEditorImage(dataUrl) {
-      const img = new Image();
-      img.onload = () => { sourceImg = img; renderCanvas(); };
-      img.src = dataUrl;
-    }
+    function loadEditorImage(dataUrl) { const img = new Image(); img.onload = () => { sourceImg = img; renderCanvas(); }; img.src = dataUrl; }
     function renderCanvas() {
       const canvas = document.getElementById('editCanvas');
       if (!sourceImg) { canvas.style.display = 'none'; return; }
-      const b = document.getElementById('brightness').value;
-      const c = document.getElementById('contrast').value;
-      const s = document.getElementById('saturate').value;
+      const b = document.getElementById('brightness').value, c = document.getElementById('contrast').value, s = document.getElementById('saturate').value;
       const wm = (document.getElementById('watermarkText')?.value || '').trim();
       const swap = rotation % 180 !== 0;
       const scale = Math.min(1, 1280 / Math.max(sourceImg.width, sourceImg.height));
       const w = Math.round(sourceImg.width * scale), h = Math.round(sourceImg.height * scale);
       canvas.width = swap ? h : w; canvas.height = swap ? w : h;
       const ctx = canvas.getContext('2d');
-      ctx.save();
-      ctx.translate(canvas.width / 2, canvas.height / 2);
-      ctx.rotate((rotation * Math.PI) / 180);
-      ctx.scale(flipX, 1);
+      ctx.save(); ctx.translate(canvas.width / 2, canvas.height / 2); ctx.rotate((rotation * Math.PI) / 180); ctx.scale(flipX, 1);
       ctx.filter = `brightness(${b}%) contrast(${c}%) saturate(${s}%)`;
-      ctx.drawImage(sourceImg, -w / 2, -h / 2, w, h);
-      ctx.restore();
+      ctx.drawImage(sourceImg, -w / 2, -h / 2, w, h); ctx.restore();
       if (wm) {
-        ctx.save();
-        ctx.font = `600 ${Math.max(16, Math.round(canvas.width * 0.03))}px system-ui,sans-serif`;
-        ctx.fillStyle = 'rgba(255,255,255,0.72)';
-        ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
-        ctx.fillText(wm, canvas.width - 16, canvas.height - 14);
-        ctx.restore();
+        ctx.save(); ctx.font = `600 ${Math.max(16, Math.round(canvas.width * 0.03))}px system-ui,sans-serif`;
+        ctx.fillStyle = 'rgba(255,255,255,0.72)'; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+        ctx.fillText(wm, canvas.width - 16, canvas.height - 14); ctx.restore();
       }
       canvas.style.display = 'block';
     }
     function rotatePhoto() { rotation = (rotation + 90) % 360; renderCanvas(); }
     function flipPhoto() { flipX = flipX === 1 ? -1 : 1; renderCanvas(); }
-    function resetEditor() {
-      rotation = 0; flipX = 1;
-      ['brightness', 'contrast'].forEach(id => document.getElementById(id).value = 100);
-      document.getElementById('saturate').value = 100;
-      document.getElementById('watermarkText').value = '';
-      renderCanvas();
-    }
-    function triggerDownload(dataUrl, filename = 'free-ai-edited.png') {
-      const a = document.createElement('a'); a.href = dataUrl; a.download = filename; a.click();
-    }
+    function resetEditor() { rotation = 0; flipX = 1; ['brightness', 'contrast'].forEach(id => document.getElementById(id).value = 100); document.getElementById('saturate').value = 100; document.getElementById('watermarkText').value = ''; renderCanvas(); }
+    function triggerDownload(dataUrl, filename = 'free-ai-edited.png') { const a = document.createElement('a'); a.href = dataUrl; a.download = filename; a.click(); }
     function downloadEdited() {
       if (!sourceImg) { alert('Attach a photo first.'); return; }
       const mime = document.getElementById('exportFormat').value || 'image/png';
@@ -584,16 +698,20 @@
     }
     function openLightbox(src) { document.getElementById('lightboxImg').src = src; document.getElementById('lightbox').style.display = 'block'; }
     function saveGalleryImage(src) {
-      try {
-        const g = JSON.parse(localStorage.getItem('freeai_gallery') || '[]');
-        if (!g.includes(src)) { g.unshift(src); localStorage.setItem('freeai_gallery', JSON.stringify(g.slice(0, 24))); }
-      } catch {}
+      try { const g = JSON.parse(localStorage.getItem('freeai_gallery') || '[]'); if (!g.includes(src)) { g.unshift(src); localStorage.setItem('freeai_gallery', JSON.stringify(g.slice(0, 24))); } } catch {}
     }
 
     function add(text, who, extra = '', meta = {}) {
       const safeText = String(text ?? '');
       const wrap = document.createElement('div');
       wrap.className = 'msg-wrap ' + (who === 'user' ? 'user-wrap' : 'bot-wrap');
+
+      if (meta.quote) {
+        const q = document.createElement('div');
+        q.className = 'reply-quote';
+        q.textContent = '↩ ' + meta.quote;
+        wrap.appendChild(q);
+      }
 
       const d = document.createElement('div');
       d.className = 'msg ' + who + ' ' + extra + (meta.pinned ? ' pinned-msg' : '');
@@ -614,30 +732,38 @@
       });
       d.appendChild(content);
 
+      /* Long-press & right-click support */
+      let pressTimer = null;
+      const startPress = () => { pressTimer = setTimeout(() => openMsgSheet(wrap, content.innerText || safeText), 520); };
+      const cancelPress = () => { clearTimeout(pressTimer); };
+      d.addEventListener('pointerdown', startPress);
+      d.addEventListener('pointerup', cancelPress);
+      d.addEventListener('pointerleave', cancelPress);
+      d.addEventListener('contextmenu', e => { e.preventDefault(); openMsgSheet(wrap, content.innerText || safeText); });
+
       const bar = document.createElement('div');
       bar.className = 'msg-actions';
 
       const copyBtn = document.createElement('button');
       copyBtn.className = 'icon-btn'; copyBtn.innerHTML = COPY_SVG; copyBtn.title = 'Copy';
       copyBtn.onclick = () => {
-        navigator.clipboard?.writeText(safeText);
+        navigator.clipboard?.writeText(content.innerText || safeText);
         copyBtn.innerHTML = CHECK_SVG; copyBtn.classList.add('active');
         setTimeout(() => { copyBtn.innerHTML = COPY_SVG; copyBtn.classList.remove('active'); }, 1200);
       };
-
       const pinBtn = document.createElement('button'); pinBtn.className = 'icon-btn' + (meta.pinned ? ' active' : ''); pinBtn.textContent = '📌'; pinBtn.title = 'Pin';
       pinBtn.onclick = () => { d.classList.toggle('pinned-msg'); pinBtn.classList.toggle('active'); };
       const favBtn = document.createElement('button'); favBtn.className = 'icon-btn' + (meta.fav ? ' active' : ''); favBtn.textContent = '⭐'; favBtn.title = 'Favorite';
       favBtn.onclick = () => { favBtn.classList.toggle('active'); saveFavoriteMsg(safeText, who); };
-      const shareBtn = document.createElement('button'); shareBtn.className = 'icon-btn'; shareBtn.textContent = '📤'; shareBtn.title = 'Share';
-      shareBtn.onclick = () => navigator.share ? navigator.share({ text: safeText }).catch(() => {}) : navigator.clipboard?.writeText(safeText);
+      const shareBtn = document.createElement('button'); shareBtn.className = 'icon-btn'; shareBtn.textContent = '📤'; shareBtn.title = 'Archive/Share';
+      shareBtn.onclick = () => navigator.share ? navigator.share({ text: content.innerText || safeText }).catch(() => {}) : navigator.clipboard?.writeText(content.innerText || safeText);
       const delBtn = document.createElement('button'); delBtn.className = 'icon-btn'; delBtn.textContent = '🗑'; delBtn.title = 'Delete';
       delBtn.onclick = () => { wrap.remove(); if (prefs.autoSave) saveCurrentChat(); };
 
       bar.append(copyBtn, pinBtn, favBtn, shareBtn);
       if (who === 'bot') {
         const spkBtn = document.createElement('button'); spkBtn.className = 'icon-btn'; spkBtn.textContent = '🔊'; spkBtn.title = 'Listen';
-        spkBtn.onclick = () => speak(safeText);
+        spkBtn.onclick = () => speak(content.innerText || safeText);
         const regBtn = document.createElement('button'); regBtn.className = 'icon-btn'; regBtn.textContent = '↻'; regBtn.title = 'Regenerate';
         regBtn.onclick = regenerateLast;
         bar.append(spkBtn, regBtn);
@@ -651,63 +777,39 @@
     }
 
     function saveFavoriteMsg(text, who) {
-      try {
-        const favs = JSON.parse(localStorage.getItem('freeai_fav_msgs') || '[]');
-        favs.unshift({ who, text: text.slice(0, 300), date: new Date().toLocaleString() });
-        localStorage.setItem('freeai_fav_msgs', JSON.stringify(favs.slice(0, 40)));
-      } catch {}
+      try { const favs = JSON.parse(localStorage.getItem('freeai_fav_msgs') || '[]'); favs.unshift({ who, text: text.slice(0, 300), date: new Date().toLocaleString() }); localStorage.setItem('freeai_fav_msgs', JSON.stringify(favs.slice(0, 40))); } catch {}
     }
     function addImage(src, caption, who = 'bot') {
-      saveGalleryImage(src);
-      const d = add(caption || 'Edited photo', who);
-      const img = document.createElement('img');
-      img.src = src; img.alt = caption || 'Image';
+      saveGalleryImage(src); const d = add(caption || 'Edited photo', who);
+      const img = document.createElement('img'); img.src = src; img.alt = caption || 'Image';
       img.style.cssText = 'max-width:100%;border-radius:12px;margin-top:8px;cursor:zoom-in;display:block';
-      img.onclick = () => openLightbox(src);
-      d.appendChild(img);
+      img.onclick = () => openLightbox(src); d.appendChild(img);
     }
     function filterMessages() {
       const q = (document.getElementById('msgSearch').value || '').trim().toLowerCase();
-      [...messagesEl.children].forEach(el => {
-        const txt = (el.querySelector('.msg-body')?.innerText || '').toLowerCase();
-        el.style.display = !q || txt.includes(q) ? '' : 'none';
-      });
+      [...messagesEl.children].forEach(el => { const txt = (el.querySelector('.msg-body')?.innerText || '').toLowerCase(); el.style.display = !q || txt.includes(q) ? '' : 'none'; });
     }
     function clearCurrentChatUI() { messagesEl.innerHTML = ''; history = []; document.getElementById('welcome').style.display = 'block'; }
     function continueResponse() { box.value = 'Continue from where you stopped concisely.'; autoGrow(); send(); }
     function regenerateLast() {
-      const lastUser = [...history].reverse().find(m => m.role === 'user');
-      if (!lastUser) return;
+      const lastUser = [...history].reverse().find(m => m.role === 'user'); if (!lastUser) return;
       const t = typeof lastUser.content === 'string' ? lastUser.content : (lastUser.content.find(p => p.type === 'text')?.text || '');
       if (t) { box.value = t; autoGrow(); send(); }
     }
     function detectSpeechLang(text) { return /[\u0900-\u097F]/.test(String(text)) ? 'hi-IN' : voiceLanguage; }
-    function speak(text) {
-      if (!('speechSynthesis' in window)) return;
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(cleanForSpeech(text));
-      u.lang = detectSpeechLang(text);
-      window.speechSynthesis.speak(u);
-    }
+    function speak(text) { if (!('speechSynthesis' in window)) return; window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(cleanForSpeech(text)); u.lang = detectSpeechLang(text); window.speechSynthesis.speak(u); }
     function toggleSpeechPause() { if ('speechSynthesis' in window) (speechSynthesis.paused ? speechSynthesis.resume() : speechSynthesis.pause()); }
     function stopSpeech() { if ('speechSynthesis' in window) speechSynthesis.cancel(); }
 
     async function check() {
-      const statusEl = document.getElementById('status');
-      statusEl.textContent = '● Checking…';
+      const statusEl = document.getElementById('status'); statusEl.textContent = '● Checking…';
       const ctrl = new AbortController(); const tm = setTimeout(() => ctrl.abort(), 8000);
       try {
-        const r = await fetch('/api/health', { cache: 'no-store', signal: ctrl.signal });
-        if (!r.ok) throw new Error();
-        const data = await r.json();
-        serverOffline = false;
+        const r = await fetch('/api/health', { cache: 'no-store', signal: ctrl.signal }); if (!r.ok) throw new Error();
+        const data = await r.json(); serverOffline = false;
         statusEl.textContent = data.configured ? '● AI Ready' : '● Pending';
         statusEl.style.color = data.configured ? '#a8e8c3' : '#ffd28a';
-      } catch {
-        serverOffline = true;
-        statusEl.textContent = '● Retry';
-        statusEl.style.color = '#ffb9b9';
-      } finally { clearTimeout(tm); }
+      } catch { serverOffline = true; statusEl.textContent = '● Retry'; statusEl.style.color = '#ffb9b9'; } finally { clearTimeout(tm); }
     }
     window.addEventListener('online', check);
     document.addEventListener('visibilitychange', () => { if (!document.hidden && serverOffline) check(); });
@@ -715,44 +817,35 @@
 
     function quick(t) { box.value = t; autoGrow(); send(); }
     function pickFile(e) {
-      const f = e.target.files[0]; if (!f) return;
-      const meta = document.getElementById('attachMeta');
+      const f = e.target.files[0]; if (!f) return; const meta = document.getElementById('attachMeta');
       if (f.type.startsWith('image/')) {
         if (f.size > 5 * 1024 * 1024) { alert('Photo must be under 5 MB.'); e.target.value = ''; return; }
-        const reader = new FileReader();
-        reader.onload = () => {
-          imageData = reader.result;
-          const p = document.getElementById('preview'); p.src = imageData; p.style.display = 'block';
-          meta.textContent = `📷 ${f.name}`; saveGalleryImage(imageData);
-          if (mode === 'edit') loadEditorImage(imageData);
-        };
+        const reader = new FileReader(); reader.onload = () => { imageData = reader.result; const p = document.getElementById('preview'); p.src = imageData; p.style.display = 'block'; meta.textContent = `📷 ${f.name}`; saveGalleryImage(imageData); if (mode === 'edit') loadEditorImage(imageData); };
         reader.readAsDataURL(f); return;
       }
       if (f.size > 2 * 1024 * 1024) { meta.textContent = `📎 ${f.name}`; return; }
       if (/\.(txt|csv|json|md|log)$/i.test(f.name)) {
-        const reader = new FileReader();
-        reader.onload = () => { attachedTextContext = `\n[Attached ${f.name}]\n` + String(reader.result).slice(0, 6000); meta.textContent = `📄 ${f.name}`; };
+        const reader = new FileReader(); reader.onload = () => { attachedTextContext = `\n[Attached ${f.name}]\n` + String(reader.result).slice(0, 6000); meta.textContent = `📄 ${f.name}`; };
         reader.readAsText(f);
-      } else {
-        attachedTextContext = `\n[Attached: ${f.name}]`; meta.textContent = `📦 ${f.name}`;
-      }
+      } else { attachedTextContext = `\n[Attached: ${f.name}]`; meta.textContent = `📦 ${f.name}`; }
     }
     function trimHistoryImages(msgs) {
       let lastImg = -1;
-      for (let i = msgs.length - 1; i >= 0; i--) {
-        if (Array.isArray(msgs[i].content) && msgs[i].content.some(p => p.type === 'image_url')) { lastImg = i; break; }
-      }
+      for (let i = msgs.length - 1; i >= 0; i--) { if (Array.isArray(msgs[i].content) && msgs[i].content.some(p => p.type === 'image_url')) { lastImg = i; break; } }
       return msgs.map((m, i) => (!Array.isArray(m.content) || i === lastImg) ? m : { role: m.role, content: m.content.filter(p => p.type === 'text').map(p => p.text).join('\n') || '[Photo]' });
     }
     async function send() {
       const rawText = box.value.trim();
       const text = rawText + attachedTextContext;
+      const quote = replyQuote;
+      replyQuote = ''; box.placeholder = 'Ask your question here…';
+
       if (mode === 'edit') {
         if (!sourceImg) { alert('Attach a photo first.'); return; }
         const mime = document.getElementById('exportFormat').value || 'image/png';
         const outUrl = document.getElementById('editCanvas').toDataURL(mime, 0.92);
         document.getElementById('welcome').style.display = 'none';
-        add((rawText || 'Local photo edit') + '\n🎨 Free Canvas Edit', 'user');
+        add((rawText || 'Local photo edit') + '\n🎨 Free Canvas Edit', 'user', '', { quote });
         addImage(outUrl, rawText || 'Saved locally.', 'bot');
         box.value = ''; autoGrow(); clearSelectedImage();
         if (prefs.autoSave) saveCurrentChat();
@@ -760,8 +853,8 @@
       }
       if (!text && !imageData) return;
       document.getElementById('welcome').style.display = 'none';
-      add((rawText || 'Please inspect this.') + (imageData ? '\n📷 Photo attached' : '') + (attachedTextContext ? '\n📎 File attached' : ''), 'user');
-      const content = [{ type: 'text', text: text || 'Please inspect this photo.' }];
+      add((rawText || 'Please inspect this.') + (imageData ? '\n📷 Photo attached' : '') + (attachedTextContext ? '\n📎 File attached' : ''), 'user', '', { quote });
+      const content = [{ type: 'text', text: (quote ? `[Reply to: ${quote}]\n` : '') + (text || 'Please inspect this photo.') }];
       if (imageData) content.push({ type: 'image_url', image_url: { url: imageData } });
       history.push({ role: 'user', content });
       box.value = ''; autoGrow(); clearSelectedImage();
@@ -773,13 +866,14 @@
         typingEl.style.display = 'none';
         if (!r.ok) throw new Error(data.error || 'Something went wrong.');
         const reply = String(data.reply ?? '');
-        const el = add('', 'bot');
+        const el = add('', 'bot', 'streaming');
         let i = 0;
         const timer = setInterval(() => {
-          i += 4;
+          i += 3;
           el.querySelector('.msg-body').innerHTML = formatMarkdown(reply.slice(0, i));
-          if (i >= reply.length) clearInterval(timer);
-        }, 14);
+          el.scrollIntoView({ behavior: 'smooth', block: 'end' });
+          if (i >= reply.length) { clearInterval(timer); el.classList.remove('streaming'); }
+        }, 18);
         history.push({ role: 'assistant', content: reply });
         serverOffline = false;
         if (prefs.autoSpeak && reply) speak(reply);
@@ -808,47 +902,31 @@
       ['mainMenu', 'historyPage', 'favoritesPage', 'galleryPage', 'profilePage', 'settingsPage', 'securityPage', 'aboutPage']
         .forEach(id => { const el = document.getElementById(id); if (el) el.hidden = true; });
       const map = { home: 'mainMenu', history: 'historyPage', favorites: 'favoritesPage', gallery: 'galleryPage', profile: 'profilePage', settings: 'settingsPage', security: 'securityPage', about: 'aboutPage' };
-      const target = document.getElementById(map[page] || 'mainMenu');
-      if (target) target.hidden = false;
+      const target = document.getElementById(map[page] || 'mainMenu'); if (target) target.hidden = false;
       if (page === 'history') renderHistory();
       if (page === 'favorites') renderFavorites();
       if (page === 'gallery') renderGallery();
-      if (page === 'profile') {
-        document.getElementById('profName').value = profile.name;
-        document.getElementById('profAvatar').value = profile.avatar;
-        document.getElementById('profBio').value = profile.bio;
-        updateStats();
-      }
+      if (page === 'profile') { document.getElementById('profName').value = profile.name; document.getElementById('profAvatar').value = profile.avatar; document.getElementById('profBio').value = profile.bio; updateStats(); }
       if (page === 'settings') {
-        document.getElementById('themeMode').value = prefs.theme;
-        document.getElementById('accentColor').value = prefs.accent;
-        document.getElementById('fontSizeOpt').value = prefs.fontSize;
-        document.getElementById('voiceLanguage').value = voiceLanguage;
-        document.getElementById('compactOpt').checked = Boolean(prefs.compact);
-        document.getElementById('animOpt').checked = prefs.anim !== false;
-        document.getElementById('autoSaveOpt').checked = prefs.autoSave !== false;
-        document.getElementById('autoSpeakOpt').checked = Boolean(prefs.autoSpeak);
+        document.getElementById('themeMode').value = prefs.theme; document.getElementById('accentColor').value = prefs.accent;
+        document.getElementById('fontSizeOpt').value = prefs.fontSize; document.getElementById('voiceLanguage').value = voiceLanguage;
+        document.getElementById('compactOpt').checked = Boolean(prefs.compact); document.getElementById('animOpt').checked = prefs.anim !== false;
+        document.getElementById('autoSaveOpt').checked = prefs.autoSave !== false; document.getElementById('autoSpeakOpt').checked = Boolean(prefs.autoSpeak);
       }
     }
     function saveSettings() { voiceLanguage = document.getElementById('voiceLanguage').value; localStorage.setItem('freeai_language', voiceLanguage); }
     function getSavedChats() { try { return JSON.parse(localStorage.getItem('freeai_chats') || '[]'); } catch { return []; } }
     function saveCurrentChat() {
-      const entries = [...messagesEl.children]
-        .map(el => ({ who: el.classList.contains('user-wrap') ? 'user' : 'bot', text: el.querySelector('.msg-body')?.innerText || '' }))
-        .filter(x => x.text);
+      const entries = [...messagesEl.children].map(el => ({ who: el.classList.contains('user-wrap') ? 'user' : 'bot', text: el.querySelector('.msg-body')?.innerText || '' })).filter(x => x.text);
       if (!entries.length) return;
-      const chats = getSavedChats();
-      const old = chats.find(c => c.id === currentChatId);
+      const chats = getSavedChats(); const old = chats.find(c => c.id === currentChatId);
       const title = old?.title || (entries.find(x => x.who === 'user')?.text || 'New Chat').slice(0, 65);
       const item = { id: currentChatId, title, category: document.getElementById('chatCategory').value || 'General', pinned: Boolean(old?.pinned), fav: Boolean(old?.fav), date: new Date().toLocaleString(), messages: entries };
-      const idx = chats.findIndex(c => c.id === currentChatId);
-      if (idx >= 0) chats[idx] = item; else chats.unshift(item);
-      try { localStorage.setItem('freeai_chats', JSON.stringify(chats.slice(0, 40))); } catch {}
-      updateStats();
+      const idx = chats.findIndex(c => c.id === currentChatId); if (idx >= 0) chats[idx] = item; else chats.unshift(item);
+      try { localStorage.setItem('freeai_chats', JSON.stringify(chats.slice(0, 40))); } catch {} updateStats();
     }
     function updateStats() {
-      const chats = getSavedChats();
-      const msgCount = chats.reduce((s, c) => s + (c.messages?.length || 0), 0);
+      const chats = getSavedChats(); const msgCount = chats.reduce((s, c) => s + (c.messages?.length || 0), 0);
       const txt = `Chats: ${chats.length} · Msgs: ${msgCount}`;
       const el = document.getElementById('sideStats'); if (el) el.textContent = txt;
       const pe = document.getElementById('profileStats'); if (pe) pe.textContent = `${txt} · Bio: ${profile.bio || '—'}`;
@@ -862,29 +940,21 @@
       chats.forEach(c => {
         const row = document.createElement('div'); row.className = 'history-item';
         const title = document.createElement('button'); title.type = 'button'; title.style.cssText = 'flex:1;text-align:left;background:transparent';
-        title.textContent = `${c.pinned ? '📌 ' : ''}${c.fav ? '⭐ ' : ''}[${c.category || 'General'}] ${c.title}`;
-        title.onclick = () => loadChat(c.id);
-        const pin = document.createElement('button'); pin.type = 'button'; pin.textContent = '📌';
-        pin.onclick = () => { const all = getSavedChats().map(x => x.id === c.id ? { ...x, pinned: !x.pinned } : x); localStorage.setItem('freeai_chats', JSON.stringify(all)); renderHistory(); };
-        const fav = document.createElement('button'); fav.type = 'button'; fav.textContent = '⭐';
-        fav.onclick = () => { const all = getSavedChats().map(x => x.id === c.id ? { ...x, fav: !x.fav } : x); localStorage.setItem('freeai_chats', JSON.stringify(all)); renderHistory(); };
-        const ren = document.createElement('button'); ren.type = 'button'; ren.textContent = '✏️';
-        ren.onclick = () => { const n = prompt('Rename chat:', c.title); if (!n?.trim()) return; const all = getSavedChats().map(x => x.id === c.id ? { ...x, title: n.trim().slice(0, 65) } : x); localStorage.setItem('freeai_chats', JSON.stringify(all)); renderHistory(); };
-        const del = document.createElement('button'); del.type = 'button'; del.textContent = '🗑';
-        del.onclick = () => { const all = getSavedChats().filter(x => x.id !== c.id); localStorage.setItem('freeai_chats', JSON.stringify(all)); if (currentChatId === c.id) newChat(); renderHistory(); updateStats(); };
+        title.textContent = `${c.pinned ? '📌 ' : ''}${c.fav ? '⭐ ' : ''}[${c.category || 'General'}] ${c.title}`; title.onclick = () => loadChat(c.id);
+        const pin = document.createElement('button'); pin.type = 'button'; pin.textContent = '📌'; pin.onclick = () => { const all = getSavedChats().map(x => x.id === c.id ? { ...x, pinned: !x.pinned } : x); localStorage.setItem('freeai_chats', JSON.stringify(all)); renderHistory(); };
+        const fav = document.createElement('button'); fav.type = 'button'; fav.textContent = '⭐'; fav.onclick = () => { const all = getSavedChats().map(x => x.id === c.id ? { ...x, fav: !x.fav } : x); localStorage.setItem('freeai_chats', JSON.stringify(all)); renderHistory(); };
+        const ren = document.createElement('button'); ren.type = 'button'; ren.textContent = '✏️'; ren.onclick = () => { const n = prompt('Rename chat:', c.title); if (!n?.trim()) return; const all = getSavedChats().map(x => x.id === c.id ? { ...x, title: n.trim().slice(0, 65) } : x); localStorage.setItem('freeai_chats', JSON.stringify(all)); renderHistory(); };
+        const del = document.createElement('button'); del.type = 'button'; del.textContent = '🗑'; del.onclick = () => { const all = getSavedChats().filter(x => x.id !== c.id); localStorage.setItem('freeai_chats', JSON.stringify(all)); if (currentChatId === c.id) newChat(); renderHistory(); updateStats(); };
         row.append(title, pin, fav, ren, del); list.appendChild(row);
       });
     }
     function renderFavorites() {
-      const boxEl = document.getElementById('favoritesList');
-      const chats = getSavedChats().filter(c => c.pinned || c.fav);
-      const msgs = JSON.parse(localStorage.getItem('freeai_fav_msgs') || '[]');
+      const boxEl = document.getElementById('favoritesList'); const chats = getSavedChats().filter(c => c.pinned || c.fav); const msgs = JSON.parse(localStorage.getItem('freeai_fav_msgs') || '[]');
       boxEl.innerHTML = '<h4>Chats</h4>' + (chats.length ? chats.map(c => `<div class="history-item" onclick="loadChat('${c.id}')">${esc(c.title)}</div>`).join('') : '<p class="attach-meta">No pinned/favorite chats.</p>')
         + '<h4>Saved Messages</h4>' + (msgs.length ? msgs.map(m => `<div class="history-item">${esc(m.text)}</div>`).join('') : '<p class="attach-meta">No favorite messages.</p>');
     }
     function renderGallery() {
-      const g = document.getElementById('galleryGrid');
-      const imgs = JSON.parse(localStorage.getItem('freeai_gallery') || '[]');
+      const g = document.getElementById('galleryGrid'); const imgs = JSON.parse(localStorage.getItem('freeai_gallery') || '[]');
       g.innerHTML = imgs.length ? '' : '<p class="attach-meta">No local images yet.</p>';
       imgs.forEach(src => { const img = document.createElement('img'); img.src = src; img.onclick = () => openLightbox(src); g.appendChild(img); });
     }
@@ -892,40 +962,26 @@
       const chat = getSavedChats().find(c => c.id === id); if (!chat) return;
       messagesEl.innerHTML = ''; history = [];
       (chat.messages || []).forEach(m => { add(m.text, m.who); history.push({ role: m.who === 'user' ? 'user' : 'assistant', content: m.text }); });
-      currentChatId = id;
-      document.getElementById('chatCategory').value = chat.category || 'General';
-      document.getElementById('welcome').style.display = 'none';
-      closeMenu();
+      currentChatId = id; document.getElementById('chatCategory').value = chat.category || 'General';
+      document.getElementById('welcome').style.display = 'none'; closeMenu();
     }
-    function newChat() { if (prefs.autoSave) saveCurrentChat(); clearCurrentChatUI(); currentChatId = String(Date.now()); clearSelectedImage(); closeMenu(); }
+    function newChat() { if (prefs.autoSave) saveCurrentChat(); clearCurrentChatUI(); currentChatId = String(Date.now()); clearSelectedImage(); closeDrawer(); closeMenu(); }
     function exportCurrentChat(fmt = 'txt') {
       const entries = [...messagesEl.children].map(el => ({ who: el.classList.contains('user-wrap') ? 'You' : 'FREE AI', text: el.querySelector('.msg-body')?.innerText || '' })).filter(x => x.text);
       if (!entries.length) { alert('Nothing to export.'); return; }
       const content = fmt === 'html' ? `<!doctype html><meta charset="utf-8"><title>FREE AI Chat</title>` + entries.map(e => `<p><b>${e.who}:</b> ${esc(e.text)}</p>`).join('') : entries.map(e => `[${e.who}]\n${e.text}`).join('\n\n---\n\n');
       const blob = new Blob([content], { type: fmt === 'html' ? 'text/html' : 'text/plain;charset=utf-8' });
-      const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `free-ai-${currentChatId}.${fmt}`; a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `free-ai-${currentChatId}.${fmt}`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
     function clearAllHistory() { if (!confirm('Delete all saved chats?')) return; localStorage.removeItem('freeai_chats'); renderHistory(); updateStats(); }
     function exportBackupJSON() {
       const payload = { chats: getSavedChats(), prefs, profile, favMsgs: JSON.parse(localStorage.getItem('freeai_fav_msgs') || '[]') };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'free-ai-v2-backup.json'; a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'free-ai-v2-backup.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
     function restoreBackupJSON(e) {
-      const f = e.target.files[0]; if (!f) return;
-      const r = new FileReader();
-      r.onload = () => {
-        try {
-          const d = JSON.parse(r.result);
-          if (Array.isArray(d.chats)) localStorage.setItem('freeai_chats', JSON.stringify(d.chats));
-          if (d.prefs) { prefs = { ...DEFAULT_PREFS, ...d.prefs }; localStorage.setItem('freeai_prefs', JSON.stringify(prefs)); }
-          if (d.profile) { profile = { ...profile, ...d.profile }; localStorage.setItem('freeai_profile', JSON.stringify(profile)); }
-          if (Array.isArray(d.favMsgs)) localStorage.setItem('freeai_fav_msgs', JSON.stringify(d.favMsgs));
-          applyPrefs(); renderHistory(); alert('Backup restored!');
-        } catch { alert('Invalid backup JSON.'); }
-      };
+      const f = e.target.files[0]; if (!f) return; const r = new FileReader();
+      r.onload = () => { try { const d = JSON.parse(r.result); if (Array.isArray(d.chats)) localStorage.setItem('freeai_chats', JSON.stringify(d.chats)); if (d.prefs) { prefs = { ...DEFAULT_PREFS, ...d.prefs }; localStorage.setItem('freeai_prefs', JSON.stringify(prefs)); } if (d.profile) { profile = { ...profile, ...d.profile }; localStorage.setItem('freeai_profile', JSON.stringify(profile)); } if (Array.isArray(d.favMsgs)) localStorage.setItem('freeai_fav_msgs', JSON.stringify(d.favMsgs)); applyPrefs(); renderHistory(); alert('Backup restored!'); } catch { alert('Invalid backup JSON.'); } };
       r.readAsText(f);
     }
     async function clearCacheAndSW() {
