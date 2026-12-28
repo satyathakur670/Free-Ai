@@ -728,7 +728,13 @@ async function send(){
     const data=await r.json();
     wait.remove();
     if(!r.ok)throw new Error(data.error||'Something went wrong.');
-    add(data.reply,'bot');
+    const el = add("",'bot');
+let i = 0;
+const t = setInterval(() => {
+  i += 3;
+  el.querySelector("div").innerHTML = formatMarkdown(data.reply.slice(0,i));
+  if (i >= data.reply.length) clearInterval(t);
+}, 15);
     history.push({role:'assistant',content:data.reply});
     serverOffline=false;
     saveCurrentChat();
