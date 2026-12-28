@@ -408,6 +408,7 @@ function makeIconBtn(svg, title, onClick) {
 
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function formatMarkdown(text){
+  if (window.marked) return marked.parse(text);
   let h=esc(text);
   h=h.replace(/`([^`]+)`/g,'<code>$1</code>');
   h=h.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
@@ -932,4 +933,6 @@ check();
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/sw.js').catch(() => {});
 }
+</script>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 </script></body></html>
