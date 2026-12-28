@@ -1,4 +1,4 @@
-const CACHE_NAME = 'free-ai-pwa-v1';
+const CACHE_NAME = 'free-ai-pwa-v2';
 const CORE_ASSETS = ['/', '/index.html', '/manifest.json', '/image.png'];
 
 self.addEventListener('install', (event) => {
