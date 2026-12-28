@@ -119,12 +119,15 @@
     .pinned-msg{outline:2px solid var(--b)}
     .error{color:#ff8a8a;border-color:rgba(248,113,113,.45)}
     .msg-body{white-space:pre-wrap}
-    .msg-actions{display:flex;gap:4px;flex-wrap:wrap;margin-top:9px;align-items:center}
+    .msg-actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:10px;align-items:center}
     .icon-btn{
-      width:30px;height:30px;padding:0;border-radius:999px;background:rgba(255,255,255,.06);
-      border:1px solid transparent;color:var(--text);display:grid;place-items:center;cursor:pointer;font-size:13px
+      width:32px;height:32px;padding:0;border-radius:999px;background:rgba(255,255,255,.1);
+      border:1px solid rgba(255,255,255,.12);color:#fff;display:grid;place-items:center;cursor:pointer;font-size:13px
     }
-    .icon-btn.active{border-color:var(--b);color:var(--b)}
+    .bot .icon-btn{color:var(--text);border-color:var(--line)}
+    .user .icon-btn{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.26)}
+    .icon-btn.active{border-color:var(--b);color:var(--b);background:rgba(34,211,238,.16)}
+    .icon-btn svg{width:16px;height:16px;display:block}
 
     .prompt-packs{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 0 8px;padding-bottom:2px}
     .prompt-packs::-webkit-scrollbar{display:none}
@@ -143,7 +146,7 @@
       background:var(--panel-strong);backdrop-filter:blur(18px);border:1px solid var(--line);
       border-radius:24px;padding:9px;display:flex;gap:7px;align-items:flex-end;box-shadow:0 16px 42px rgba(0,0,0,.32)
     }
-    textarea{flex:1;min-width:0;resize:none;max-height:140px;min-height:42px;border:0;outline:0;background:transparent;color:var(--text);font:inherit;padding:10px}
+    textarea{flex:1;min-width:0;resize:none;max-height:140px;min-height:44px;border:0;outline:0;background:transparent;color:var(--text);font:inherit;padding:10px}
     button{border:0;border-radius:14px;padding:10px 13px;background:rgba(124,108,255,.18);color:var(--text);font-size:14px;cursor:pointer;flex-shrink:0}
     button:hover{filter:brightness(1.08)}
     button.send{background:linear-gradient(135deg,var(--a),var(--b));color:#fff;font-weight:700}
@@ -178,6 +181,11 @@
       #sidebar{display:none}
       .wrap{margin-left:auto;padding:10px 10px calc(86px + env(safe-area-inset-bottom,0px))}
       .msg{max-width:95%}
+      .toolbar{gap:6px}
+      .toolbar input{flex:1 1 100%}
+      .composer{flex-wrap:wrap;gap:6px;padding:8px;border-radius:20px}
+      .composer textarea{flex:1 1 100%;min-height:44px;padding:8px 10px}
+      .composer button{padding:9px 12px;font-size:14px}
     }
   </style>
 </head>
@@ -419,6 +427,9 @@
     const sendBtn = document.getElementById('send');
     const typingEl = document.getElementById('typingIndicator');
 
+    const COPY_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+    const CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+
     let history = [], imageData = null, attachedTextContext = '', mode = 'analyze';
     let rotation = 0, flipX = 1, sourceImg = null;
     let currentChatId = String(Date.now());
@@ -591,8 +602,15 @@
 
       const bar = document.createElement('div');
       bar.className = 'msg-actions';
-      const copyBtn = document.createElement('button'); copyBtn.className = 'icon-btn'; copyBtn.textContent = '📋'; copyBtn.title = 'Copy';
-      copyBtn.onclick = () => navigator.clipboard?.writeText(safeText);
+
+      const copyBtn = document.createElement('button');
+      copyBtn.className = 'icon-btn'; copyBtn.innerHTML = COPY_SVG; copyBtn.title = 'Copy'; copyBtn.setAttribute('aria-label', 'Copy');
+      copyBtn.onclick = () => {
+        navigator.clipboard?.writeText(safeText);
+        copyBtn.innerHTML = CHECK_SVG; copyBtn.classList.add('active');
+        setTimeout(() => { copyBtn.innerHTML = COPY_SVG; copyBtn.classList.remove('active'); }, 1200);
+      };
+
       const pinBtn = document.createElement('button'); pinBtn.className = 'icon-btn' + (meta.pinned ? ' active' : ''); pinBtn.textContent = '📌'; pinBtn.title = 'Pin';
       pinBtn.onclick = () => { d.classList.toggle('pinned-msg'); pinBtn.classList.toggle('active'); };
       const favBtn = document.createElement('button'); favBtn.className = 'icon-btn' + (meta.fav ? ' active' : ''); favBtn.textContent = '⭐'; favBtn.title = 'Favorite';
@@ -601,6 +619,7 @@
       shareBtn.onclick = () => navigator.share ? navigator.share({ text: safeText }).catch(() => {}) : navigator.clipboard?.writeText(safeText);
       const delBtn = document.createElement('button'); delBtn.className = 'icon-btn'; delBtn.textContent = '🗑'; delBtn.title = 'Delete message';
       delBtn.onclick = () => { d.remove(); if (prefs.autoSave) saveCurrentChat(); };
+
       bar.append(copyBtn, pinBtn, favBtn, shareBtn);
       if (who === 'bot') {
         const spkBtn = document.createElement('button'); spkBtn.className = 'icon-btn'; spkBtn.textContent = '🔊'; spkBtn.title = 'Listen';
