@@ -739,6 +739,8 @@
       d.addEventListener('pointerdown', startPress);
       d.addEventListener('pointerup', cancelPress);
       d.addEventListener('pointerleave', cancelPress);
+      d.addEventListener('pointermove', cancelPress);
+d.addEventListener('pointercancel', cancelPress);
       d.addEventListener('contextmenu', e => { e.preventDefault(); openMsgSheet(wrap, content.innerText || safeText); });
 
       const bar = document.createElement('div');
