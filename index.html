@@ -33,12 +33,13 @@
       width: 100%;
       max-width: 480px;
       height: 100vh;
+      height: 100dvh;
       background: var(--bg);
       display: flex;
       flex-direction: column;
       position: relative;
       overflow: hidden;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
     }
 
     /* Header */
@@ -46,14 +47,22 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 14px 16px;
-      border-bottom: 1px solid transparent;
+      padding: 12px 14px;
+      border-bottom: 1px solid #f1f1f3;
       flex-shrink: 0;
+      background: #fff;
+      z-index: 10;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
     .icon-btn {
-      width: 40px;
-      height: 40px;
+      width: 38px;
+      height: 38px;
       border-radius: 12px;
       border: 1px solid var(--border);
       background: #fff;
@@ -62,18 +71,20 @@
       justify-content: center;
       cursor: pointer;
       color: var(--text);
+      transition: background 0.15s ease, transform 0.1s ease;
     }
 
     .icon-btn:active {
       background: var(--surface);
+      transform: scale(0.95);
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       font-weight: 700;
-      font-size: 18px;
+      font-size: 17px;
       letter-spacing: -0.02em;
     }
 
@@ -138,7 +149,7 @@
       text-align: left;
       cursor: pointer;
       transition: background 0.15s ease, transform 0.1s ease;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
     }
 
     .card:active {
@@ -155,6 +166,7 @@
       align-items: center;
       justify-content: center;
       margin-bottom: 12px;
+      color: var(--text);
     }
 
     .card h3 {
@@ -171,35 +183,111 @@
       line-height: 1.3;
     }
 
-    /* Chat Area */
+    /* Chat Messages */
     .chat-messages {
       display: none;
       flex-direction: column;
-      gap: 14px;
-      padding-bottom: 12px;
+      gap: 18px;
+      padding-bottom: 16px;
+    }
+
+    .msg-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .msg-wrapper.user {
+      align-items: flex-end;
+    }
+
+    .msg-wrapper.ai {
+      align-items: flex-start;
     }
 
     .msg {
-      max-width: 85%;
+      max-width: 88%;
       padding: 12px 14px;
       border-radius: 16px;
-      font-size: 14px;
-      line-height: 1.45;
+      font-size: 14.5px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-wrap: break-word;
     }
 
     .msg.user {
-      align-self: flex-end;
       background: #111;
       color: #fff;
       border-bottom-right-radius: 4px;
     }
 
     .msg.ai {
-      align-self: flex-start;
       background: var(--surface);
       color: var(--text);
       border: 1px solid var(--border);
       border-bottom-left-radius: 4px;
+    }
+
+    /* Action Bar below every AI message */
+    .msg-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-left: 2px;
+      margin-top: 2px;
+    }
+
+    .action-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
+      color: #4b5563;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, transform 0.1s ease;
+    }
+
+    .action-btn:hover,
+    .action-btn:active {
+      background: #f1f1f3;
+      color: #000;
+    }
+
+    .action-btn:active {
+      transform: scale(0.92);
+    }
+
+    .action-btn.active {
+      color: #000;
+      background: #e5e7eb;
+    }
+
+    /* Toast */
+    .toast {
+      position: absolute;
+      bottom: 135px;
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      background: #111;
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 50;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
     }
 
     /* Bottom Composer */
@@ -207,6 +295,7 @@
       padding: 8px 14px 16px;
       background: #fff;
       flex-shrink: 0;
+      border-top: 1px solid #f5f5f5;
     }
 
     .mode-row {
@@ -238,12 +327,12 @@
     .input-box {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 6px 8px 6px 12px;
+      padding: 6px 8px 6px 10px;
       background: #fff;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
     }
 
     .input-box input {
@@ -267,6 +356,7 @@
       justify-content: center;
       cursor: pointer;
       color: var(--text);
+      flex-shrink: 0;
     }
 
     .send-btn {
@@ -278,14 +368,14 @@
       text-align: center;
       font-size: 11px;
       color: var(--muted);
-      margin-top: 10px;
+      margin-top: 8px;
     }
 
     /* Sidebar Drawer */
     .sidebar-overlay {
       position: absolute;
       inset: 0;
-      background: rgba(0,0,0,0.35);
+      background: rgba(0, 0, 0, 0.35);
       display: none;
       z-index: 20;
     }
@@ -298,13 +388,13 @@
       width: 260px;
       background: #fff;
       padding: 20px 16px;
-      box-shadow: 4px 0 20px rgba(0,0,0,0.1);
+      box-shadow: 4px 0 20px rgba(0, 0, 0, 0.1);
       transform: translateX(-100%);
       transition: transform 0.25s ease;
       z-index: 30;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
 
     .sidebar.open {
@@ -314,6 +404,7 @@
     .sidebar h2 {
       font-size: 16px;
       font-weight: 600;
+      margin-bottom: 4px;
     }
 
     .history-item {
@@ -328,6 +419,9 @@
 <body>
 
   <div class="app-container">
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">Copied!</div>
+
     <!-- Sidebar -->
     <div class="sidebar-overlay" id="overlay" onclick="toggleSidebar()"></div>
     <aside class="sidebar" id="sidebar">
@@ -354,12 +448,22 @@
         <span class="badge">FREE</span>
       </div>
 
-      <button class="icon-btn" onclick="resetChat()" aria-label="New Chat">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-        </svg>
-      </button>
+      <!-- Right Side Controls: Copy All + New Chat -->
+      <div class="header-right">
+        <button class="icon-btn" onclick="copyAllChat()" title="Copy Chat" aria-label="Copy Chat">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+        </button>
+
+        <button class="icon-btn" onclick="resetChat()" title="New Chat" aria-label="New Chat">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+          </svg>
+        </button>
+      </div>
     </header>
 
     <!-- Main Area -->
@@ -419,7 +523,7 @@
       <div class="chat-messages" id="chatMessages"></div>
     </main>
 
-    <!-- Bottom Input -->
+    <!-- Bottom Composer -->
     <div class="composer-area">
       <div class="mode-row">
         <button class="pill" id="searchPill" onclick="this.classList.toggle('active')">
@@ -439,7 +543,7 @@
       </div>
 
       <div class="input-box">
-        <button class="circle-btn" onclick="alert('Attachment feature ready!')">
+        <button class="circle-btn" onclick="showToast('Attachment ready!')" aria-label="Add">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <line x1="12" y1="5" x2="12" y2="19"></line>
             <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -448,7 +552,7 @@
 
         <input type="text" id="userInput" placeholder="Message FREE AI..." onkeydown="if(event.key==='Enter') sendMessage()" />
 
-        <button class="circle-btn" onclick="alert('Voice input clicked')">
+        <button class="circle-btn" onclick="showToast('Voice input clicked')" aria-label="Voice">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
             <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
@@ -474,6 +578,67 @@
     const chatMessages = document.getElementById('chatMessages');
     const userInput = document.getElementById('userInput');
     const mainArea = document.getElementById('mainArea');
+    const toast = document.getElementById('toast');
+
+    let toastTimer;
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2000);
+    }
+
+    // Mobile & Desktop 100% Working Copy System
+    function copyText(text, btn) {
+      const done = () => {
+        showToast('Copied to clipboard!');
+        if (btn) {
+          const oldHtml = btn.innerHTML;
+          btn.classList.add('active');
+          btn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+          setTimeout(() => {
+            btn.classList.remove('active');
+            btn.innerHTML = oldHtml;
+          }, 1500);
+        }
+      };
+
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      } else {
+        fallbackCopy(text, done);
+      }
+    }
+
+    function fallbackCopy(text, callback) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      ta.style.top = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand('copy');
+        callback();
+      } catch (e) {
+        showToast('Copy failed!');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function copyAllChat() {
+      const msgs = chatMessages.querySelectorAll('.msg');
+      if (!msgs.length) {
+        showToast('No messages to copy!');
+        return;
+      }
+      const allText = Array.from(msgs)
+        .map(m => (m.classList.contains('user') ? 'You: ' : 'AI: ') + m.textContent)
+        .join('\n\n');
+      copyText(allText);
+    }
 
     function toggleSidebar() {
       const isOpen = sidebar.classList.contains('open');
@@ -494,11 +659,84 @@
       sendMessage();
     }
 
-    function addMessage(text, sender) {
-      const div = document.createElement('div');
-      div.className = 'msg ' + sender;
-      div.textContent = text;
-      chatMessages.appendChild(div);
+    function addMessage(text, sender, originalPrompt = '') {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'msg-wrapper ' + sender;
+
+      const bubble = document.createElement('div');
+      bubble.className = 'msg ' + sender;
+      bubble.textContent = text;
+      wrapper.appendChild(bubble);
+
+      // Action Icons Bar (Like, Dislike, Regenerate, Share, Copy, More)
+      if (sender === 'ai') {
+        const actions = document.createElement('div');
+        actions.className = 'msg-actions';
+
+        // Like
+        const likeBtn = document.createElement('button');
+        likeBtn.className = 'action-btn';
+        likeBtn.title = 'Like';
+        likeBtn.innerHTML = `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path></svg>`;
+        likeBtn.onclick = () => {
+          likeBtn.classList.toggle('active');
+          dislikeBtn.classList.remove('active');
+        };
+
+        // Dislike
+        const dislikeBtn = document.createElement('button');
+        dislikeBtn.className = 'action-btn';
+        dislikeBtn.title = 'Dislike';
+        dislikeBtn.innerHTML = `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"></path></svg>`;
+        dislikeBtn.onclick = () => {
+          dislikeBtn.classList.toggle('active');
+          likeBtn.classList.remove('active');
+        };
+
+        // Regenerate
+        const regenBtn = document.createElement('button');
+        regenBtn.className = 'action-btn';
+        regenBtn.title = 'Regenerate';
+        regenBtn.innerHTML = `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>`;
+        regenBtn.onclick = () => {
+          showToast('Regenerating...');
+          setTimeout(() => {
+            bubble.textContent = `Updated response for: "${originalPrompt}"`;
+          }, 400);
+        };
+
+        // Share
+        const shareBtn = document.createElement('button');
+        shareBtn.className = 'action-btn';
+        shareBtn.title = 'Share';
+        shareBtn.innerHTML = `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><polyline points="16 6 12 2 8 6"></polyline><line x1="12" y1="2" x2="12" y2="15"></line></svg>`;
+        shareBtn.onclick = () => {
+          if (navigator.share) {
+            navigator.share({ text: bubble.textContent }).catch(() => {});
+          } else {
+            copyText(bubble.textContent, copyBtn);
+          }
+        };
+
+        // Copy
+        const copyBtn = document.createElement('button');
+        copyBtn.className = 'action-btn';
+        copyBtn.title = 'Copy';
+        copyBtn.innerHTML = `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`;
+        copyBtn.onclick = () => copyText(bubble.textContent, copyBtn);
+
+        // More (...)
+        const moreBtn = document.createElement('button');
+        moreBtn.className = 'action-btn';
+        moreBtn.title = 'More';
+        moreBtn.innerHTML = `<svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="19" cy="12" r="2"></circle></svg>`;
+        moreBtn.onclick = () => showToast('More options coming soon');
+
+        actions.append(likeBtn, dislikeBtn, regenBtn, shareBtn, copyBtn, moreBtn);
+        wrapper.appendChild(actions);
+      }
+
+      chatMessages.appendChild(wrapper);
       mainArea.scrollTop = mainArea.scrollHeight;
     }
 
@@ -523,9 +761,10 @@
 
         addMessage(
           `Aapne pucha: "${text}"${modeNote}. Yeh ek demo response hai — aap isme apna backend API connect karke real AI chala sakte hain!`,
-          'ai'
+          'ai',
+          text
         );
-      }, 500);
+      }, 450);
     }
   </script>
 </body>
