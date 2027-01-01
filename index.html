@@ -54,12 +54,6 @@
       z-index: 10;
     }
 
-    .header-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
     .icon-btn {
       width: 38px;
       height: 38px;
@@ -228,6 +222,14 @@
       border-bottom-left-radius: 4px;
     }
 
+    .msg img.chat-img {
+      max-width: 100%;
+      max-height: 220px;
+      border-radius: 10px;
+      display: block;
+      margin-bottom: 8px;
+    }
+
     /* Action Bar below every AI message */
     .msg-actions {
       display: flex;
@@ -269,7 +271,7 @@
     /* Toast */
     .toast {
       position: absolute;
-      bottom: 135px;
+      bottom: 140px;
       left: 50%;
       transform: translateX(-50%) translateY(10px);
       background: #111;
@@ -288,6 +290,45 @@
     .toast.show {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
+    }
+
+    /* Image preview above input */
+    .image-preview-bar {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding: 6px 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .image-preview-bar img {
+      width: 44px;
+      height: 44px;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+
+    .image-preview-bar span {
+      flex: 1;
+      font-size: 12px;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .remove-img-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: none;
+      background: #e5e7eb;
+      color: #111;
+      font-size: 14px;
+      cursor: pointer;
     }
 
     /* Bottom Composer */
@@ -335,7 +376,7 @@
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
     }
 
-    .input-box input {
+    .input-box input[type="text"] {
       flex: 1;
       border: none;
       outline: none;
@@ -431,7 +472,7 @@
       <div class="history-item" onclick="quickPrompt('Explain quantum computing')">Explain quantum computing</div>
     </aside>
 
-    <!-- Header -->
+    <!-- Header (Clean - No Copy Button Here) -->
     <header>
       <button class="icon-btn" onclick="toggleSidebar()" aria-label="Menu">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
@@ -448,22 +489,12 @@
         <span class="badge">FREE</span>
       </div>
 
-      <!-- Right Side Controls: Copy All + New Chat -->
-      <div class="header-right">
-        <button class="icon-btn" onclick="copyAllChat()" title="Copy Chat" aria-label="Copy Chat">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-          </svg>
-        </button>
-
-        <button class="icon-btn" onclick="resetChat()" title="New Chat" aria-label="New Chat">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-          </svg>
-        </button>
-      </div>
+      <button class="icon-btn" onclick="resetChat()" title="New Chat" aria-label="New Chat">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+        </svg>
+      </button>
     </header>
 
     <!-- Main Area -->
@@ -525,6 +556,13 @@
 
     <!-- Bottom Composer -->
     <div class="composer-area">
+      <!-- Image Preview Bar -->
+      <div class="image-preview-bar" id="imagePreviewBar">
+        <img id="previewImg" src="" alt="Preview" />
+        <span id="previewName">image.jpg</span>
+        <button class="remove-img-btn" onclick="clearSelectedImage()" aria-label="Remove image">×</button>
+      </div>
+
       <div class="mode-row">
         <button class="pill" id="searchPill" onclick="this.classList.toggle('active')">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -543,7 +581,10 @@
       </div>
 
       <div class="input-box">
-        <button class="circle-btn" onclick="showToast('Attachment ready!')" aria-label="Add">
+        <!-- Hidden File Input for Gallery / Images -->
+        <input type="file" id="imageInput" accept="image/*" style="display: none;" onchange="handleImageSelect(event)" />
+
+        <button class="circle-btn" onclick="document.getElementById('imageInput').click()" title="Upload Image" aria-label="Add image">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <line x1="12" y1="5" x2="12" y2="19"></line>
             <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -572,6 +613,9 @@
   </div>
 
   <script>
+    // APNI GEMINI API KEY YAHAN DALEIN:
+    const GEMINI_API_KEY = "YOUR_GEMINI_API_KEY";
+
     const sidebar = document.getElementById('sidebar');
     const overlay = document.getElementById('overlay');
     const welcomeScreen = document.getElementById('welcomeScreen');
@@ -579,8 +623,14 @@
     const userInput = document.getElementById('userInput');
     const mainArea = document.getElementById('mainArea');
     const toast = document.getElementById('toast');
+    const imageInput = document.getElementById('imageInput');
+    const imagePreviewBar = document.getElementById('imagePreviewBar');
+    const previewImg = document.getElementById('previewImg');
+    const previewName = document.getElementById('previewName');
 
+    let selectedImageDataUrl = null;
     let toastTimer;
+
     function showToast(msg) {
       toast.textContent = msg;
       toast.classList.add('show');
@@ -588,7 +638,27 @@
       toastTimer = setTimeout(() => toast.classList.remove('show'), 2000);
     }
 
-    // Mobile & Desktop 100% Working Copy System
+    function handleImageSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        selectedImageDataUrl = e.target.result;
+        previewImg.src = selectedImageDataUrl;
+        previewName.textContent = file.name;
+        imagePreviewBar.style.display = 'flex';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearSelectedImage() {
+      selectedImageDataUrl = null;
+      imageInput.value = '';
+      imagePreviewBar.style.display = 'none';
+      previewImg.src = '';
+    }
+
     function copyText(text, btn) {
       const done = () => {
         showToast('Copied to clipboard!');
@@ -628,18 +698,6 @@
       document.body.removeChild(ta);
     }
 
-    function copyAllChat() {
-      const msgs = chatMessages.querySelectorAll('.msg');
-      if (!msgs.length) {
-        showToast('No messages to copy!');
-        return;
-      }
-      const allText = Array.from(msgs)
-        .map(m => (m.classList.contains('user') ? 'You: ' : 'AI: ') + m.textContent)
-        .join('\n\n');
-      copyText(allText);
-    }
-
     function toggleSidebar() {
       const isOpen = sidebar.classList.contains('open');
       sidebar.classList.toggle('open', !isOpen);
@@ -651,6 +709,7 @@
       chatMessages.style.display = 'none';
       welcomeScreen.style.display = 'flex';
       userInput.value = '';
+      clearSelectedImage();
     }
 
     function quickPrompt(text) {
@@ -659,13 +718,25 @@
       sendMessage();
     }
 
-    function addMessage(text, sender, originalPrompt = '') {
+    function addMessage(text, sender, imgUrl = null, originalPrompt = '') {
       const wrapper = document.createElement('div');
       wrapper.className = 'msg-wrapper ' + sender;
 
       const bubble = document.createElement('div');
       bubble.className = 'msg ' + sender;
-      bubble.textContent = text;
+
+      if (imgUrl) {
+        const img = document.createElement('img');
+        img.src = imgUrl;
+        img.className = 'chat-img';
+        bubble.appendChild(img);
+      }
+
+      if (text) {
+        const textNode = document.createTextNode(text);
+        bubble.appendChild(textNode);
+      }
+
       wrapper.appendChild(bubble);
 
       // Action Icons Bar (Like, Dislike, Regenerate, Share, Copy, More)
@@ -673,7 +744,6 @@
         const actions = document.createElement('div');
         actions.className = 'msg-actions';
 
-        // Like
         const likeBtn = document.createElement('button');
         likeBtn.className = 'action-btn';
         likeBtn.title = 'Like';
@@ -683,7 +753,6 @@
           dislikeBtn.classList.remove('active');
         };
 
-        // Dislike
         const dislikeBtn = document.createElement('button');
         dislikeBtn.className = 'action-btn';
         dislikeBtn.title = 'Dislike';
@@ -693,19 +762,16 @@
           likeBtn.classList.remove('active');
         };
 
-        // Regenerate
         const regenBtn = document.createElement('button');
         regenBtn.className = 'action-btn';
         regenBtn.title = 'Regenerate';
         regenBtn.innerHTML = `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>`;
-        regenBtn.onclick = () => {
-          showToast('Regenerating...');
-          setTimeout(() => {
-            bubble.textContent = `Updated response for: "${originalPrompt}"`;
-          }, 400);
+        regenBtn.onclick = async () => {
+          bubble.textContent = 'Thinking...';
+          const reply = await fetchAIReply(originalPrompt || 'Hello');
+          bubble.textContent = reply;
         };
 
-        // Share
         const shareBtn = document.createElement('button');
         shareBtn.className = 'action-btn';
         shareBtn.title = 'Share';
@@ -718,14 +784,12 @@
           }
         };
 
-        // Copy
         const copyBtn = document.createElement('button');
         copyBtn.className = 'action-btn';
         copyBtn.title = 'Copy';
         copyBtn.innerHTML = `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`;
         copyBtn.onclick = () => copyText(bubble.textContent, copyBtn);
 
-        // More (...)
         const moreBtn = document.createElement('button');
         moreBtn.className = 'action-btn';
         moreBtn.title = 'More';
@@ -738,33 +802,51 @@
 
       chatMessages.appendChild(wrapper);
       mainArea.scrollTop = mainArea.scrollHeight;
+      return bubble;
     }
 
-    function sendMessage() {
+    async function fetchAIReply(promptText) {
+      if (!GEMINI_API_KEY || GEMINI_API_KEY === 'YOUR_GEMINI_API_KEY') {
+        return 'Real AI jawab ke liye code mein "YOUR_GEMINI_API_KEY" ki jagah apni Gemini API key daal dein.';
+      }
+
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_API_KEY}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: promptText }] }]
+            })
+          }
+        );
+        const data = await res.json();
+        return (
+          data?.candidates?.[0]?.content?.parts?.[0]?.text ||
+          'Jawab nahi mil paya. Kripya apni API key check karein.'
+        );
+      } catch (err) {
+        return 'Network error: AI server se connect nahi ho paya.';
+      }
+    }
+
+    async function sendMessage() {
       const text = userInput.value.trim();
-      if (!text) return;
+      const imgUrl = selectedImageDataUrl;
+      if (!text && !imgUrl) return;
 
       welcomeScreen.style.display = 'none';
       chatMessages.style.display = 'flex';
 
-      addMessage(text, 'user');
+      addMessage(text, 'user', imgUrl);
       userInput.value = '';
+      clearSelectedImage();
 
-      const isSearch = document.getElementById('searchPill').classList.contains('active');
-      const isThink = document.getElementById('thinkPill').classList.contains('active');
-
-      setTimeout(() => {
-        let modeNote = '';
-        if (isSearch && isThink) modeNote = ' (Search + Deep Think)';
-        else if (isSearch) modeNote = ' (Search mode)';
-        else if (isThink) modeNote = ' (Deep Think mode)';
-
-        addMessage(
-          `Aapne pucha: "${text}"${modeNote}. Yeh ek demo response hai — aap isme apna backend API connect karke real AI chala sakte hain!`,
-          'ai',
-          text
-        );
-      }, 450);
+      const aiBubble = addMessage('Thinking...', 'ai', null, text || 'Image sent');
+      const reply = await fetchAIReply(text || 'User ne ek image bheji hai.');
+      aiBubble.textContent = reply;
+      mainArea.scrollTop = mainArea.scrollHeight;
     }
   </script>
 </body>
