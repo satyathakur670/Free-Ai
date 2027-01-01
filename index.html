@@ -425,7 +425,7 @@
     <header>
       <button type="button" class="hbtn menu-btn" onclick="toggleDrawer()" aria-label="Menu"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M3 5h18v2.500H3zm0 5.700h18v2.500H3zm0 5.700h18v2.500H3z"/></svg></button>
       <i class="art a-logo"></i>
-      <div class="brand"><h1>FREE AI <em>V3</em></h1><small id="hdrSub">Guest · V3.0</small></div>
+      <div class="brand"><h1>FREE AI <em>V3</em></h1></div>
       <div class="hdr-actions">
         <button type="button" id="installBtn" class="hbtn" hidden onclick="installPWA()">📲</button>
         <span id="status" title="Tap to retry server check" onclick="check()">● Checking…</span>
@@ -697,7 +697,6 @@
       document.documentElement.style.setProperty('--font-scale', prefs.fontSize || '16px');
       document.body.classList.toggle('compact', Boolean(prefs.compact));
       document.body.classList.toggle('no-anim', prefs.anim === false);
-      document.getElementById('hdrSub').textContent = `${profile.avatar} ${profile.name} · V3.0`;
       updateStats();
     }
     function applySettingsFromUI() {
