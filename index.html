@@ -455,6 +455,93 @@
       font-size: 13px;
       cursor: pointer;
     }
+  
+    /* Sab purane FREE AI menu features, simple design ke andar */
+    :root { --msg-size: 14.5px; }
+    body.dark {
+      --bg: #111827;
+      --surface: #1f2937;
+      --border: #374151;
+      --text: #f9fafb;
+      --muted: #cbd5e1;
+      background: #030712;
+    }
+    body.dark .msg.user { background: var(--accent); color: #fff; }
+    body.dark .send-btn { background: var(--accent); }
+    body.compact main { padding: 10px; }
+    body.compact .chat-messages { gap: 10px; }
+    body.compact .msg { padding: 9px 11px; }
+    body.no-anim *, body.no-anim *::before, body.no-anim *::after { transition: none !important; animation: none !important; }
+    header, .icon-btn, .badge, .card, .composer-area, .pill, .input-box, .sidebar { background: var(--bg); }
+    .msg { font-size: var(--msg-size); }
+    .msg.user { background: var(--accent); }
+    .send-btn { background: var(--accent); }
+    .pill.active { background: var(--accent); border-color: var(--accent); }
+    .action-btn { width: 30px; height: 30px; color: var(--muted); }
+    .action-btn:hover, .action-btn:active { background: var(--surface); color: var(--text); }
+    .action-btn.active { background: var(--surface); color: var(--text); }
+    .toast { z-index: 90; max-width: 92%; white-space: normal; text-align: center; }
+    .sidebar { width: 308px; max-width: 88vw; overflow-y: auto; gap: 8px; }
+    #menuHome, #panelContent { display: flex; flex-direction: column; gap: 7px; }
+    .sidebar-profile { padding: 12px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); margin-bottom: 4px; }
+    .sidebar-profile strong { display: block; font-size: 16px; }
+    .sidebar-profile span { display: block; margin-top: 4px; font-size: 12px; color: var(--muted); }
+    .menu-item {
+      width: 100%; display: flex; align-items: center; gap: 10px; text-align: left;
+      padding: 11px 12px; border: 1px solid transparent; border-radius: 12px;
+      background: transparent; color: var(--text); font-size: 14px; cursor: pointer;
+    }
+    .menu-item:active, .menu-item:hover { background: var(--surface); border-color: var(--border); }
+    .menu-item .menu-icon { width: 24px; text-align: center; flex-shrink: 0; }
+    .menu-item .menu-count { margin-left: auto; font-size: 11px; color: var(--muted); }
+    .menu-panel { display: none; flex-direction: column; gap: 10px; }
+    .menu-panel.open { display: flex; }
+    .panel-head { display: flex; align-items: center; gap: 8px; }
+    .panel-head h2 { flex: 1; margin: 0; }
+    .small-btn, .panel-btn {
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      border-radius: 10px; padding: 8px 10px; font-size: 13px; cursor: pointer;
+    }
+    .panel-btn { width: 100%; text-align: left; }
+    .panel-btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); text-align: center; font-weight: 600; }
+    .panel-card { border: 1px solid var(--border); background: var(--surface); border-radius: 14px; padding: 12px; font-size: 13px; line-height: 1.5; }
+    .panel-card p { margin-bottom: 8px; }
+    .panel-input, .panel-select, .panel-textarea {
+      width: 100%; border: 1px solid var(--border); border-radius: 10px; padding: 10px;
+      background: var(--bg); color: var(--text); font-size: 14px; outline: none;
+    }
+    .panel-label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin: 8px 0 5px; }
+    .check-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 0; font-size: 14px; }
+    .check-row input { width: 20px; height: 20px; }
+    .history-row, .saved-row { display: flex; gap: 6px; align-items: stretch; }
+    .history-row .history-item, .saved-row .history-item { flex: 1; min-width: 0; }
+    .history-item { color: var(--text); overflow-wrap: anywhere; }
+    .history-item small { display: block; color: var(--muted); margin-top: 3px; }
+    .delete-btn { border: 1px solid var(--border); background: var(--bg); color: var(--text); border-radius: 10px; padding: 0 10px; cursor: pointer; }
+    .gallery-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .gallery-item { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--surface); }
+    .gallery-item img { width: 100%; height: 104px; object-fit: cover; display: block; cursor: pointer; }
+    .gallery-actions { display: flex; gap: 5px; padding: 6px; }
+    .gallery-actions button { flex: 1; border: 1px solid var(--border); background: var(--bg); color: var(--text); border-radius: 8px; padding: 6px 2px; font-size: 12px; cursor: pointer; }
+    .editor-canvas { width: 100%; max-height: 320px; object-fit: contain; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); display: none; }
+    .editor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    input[type="range"] { width: 100%; }
+    .msg h1, .msg h2, .msg h3 { font-size: 1.08em; margin: 8px 0 5px; }
+    .msg ul, .msg ol { margin: 6px 0 6px 20px; }
+    .msg code { background: rgba(127,127,127,.18); padding: 1px 5px; border-radius: 5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .msg pre { position: relative; background: #111827; color: #f9fafb; border-radius: 12px; padding: 34px 12px 12px; overflow-x: auto; margin: 8px 0; white-space: pre; }
+    .msg pre code { background: transparent; padding: 0; color: inherit; }
+    .code-copy-btn { position: absolute; top: 6px; right: 6px; border: 1px solid #4b5563; background: #1f2937; color: #fff; border-radius: 8px; padding: 4px 8px; font-size: 12px; cursor: pointer; }
+    .sheet-overlay { position: absolute; inset: 0; background: rgba(0,0,0,.35); display: none; z-index: 60; }
+    .action-sheet {
+      position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 61; display: none;
+      background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 20px;
+      padding: 10px; box-shadow: 0 18px 50px rgba(0,0,0,.25);
+    }
+    .action-sheet.open { display: block; }
+    .sheet-btn { width: 100%; text-align: left; border: none; background: transparent; color: var(--text); padding: 12px; border-radius: 12px; font-size: 15px; cursor: pointer; }
+    .sheet-btn:active { background: var(--surface); }
+
   </style>
 </head>
 <body>
@@ -466,10 +553,35 @@
     <!-- Sidebar -->
     <div class="sidebar-overlay" id="overlay" onclick="toggleSidebar()"></div>
     <aside class="sidebar" id="sidebar">
-      <h2>Chat History</h2>
-      <div class="history-item" onclick="quickPrompt('Write a professional email')">Write a professional email</div>
-      <div class="history-item" onclick="quickPrompt('Brainstorm startup ideas')">Brainstorm startup ideas</div>
-      <div class="history-item" onclick="quickPrompt('Explain quantum computing')">Explain quantum computing</div>
+      <div id="menuHome">
+        <div class="sidebar-profile">
+          <strong id="profileNameLabel">FREE AI</strong>
+          <span id="aiStatusLabel">● AI check ho raha hai...</span>
+          <span id="profileStatsLabel"></span>
+        </div>
+        <button class="menu-item" onclick="newChatFromMenu()"><span class="menu-icon">＋</span>New Chat</button>
+        <button class="menu-item" onclick="openPanel('history')"><span class="menu-icon">🕘</span>Chat History<span class="menu-count" id="historyCount"></span></button>
+        <button class="menu-item" onclick="openPanel('favorites')"><span class="menu-icon">⭐</span>Favorites &amp; Pinned<span class="menu-count" id="favoriteCount"></span></button>
+        <button class="menu-item" onclick="openPanel('gallery')"><span class="menu-icon">🖼️</span>Image Gallery<span class="menu-count" id="galleryCount"></span></button>
+        <button class="menu-item" onclick="openPanel('photoEdit')"><span class="menu-icon">🎨</span>Free Photo Edit</button>
+        <button class="menu-item" onclick="voiceFromMenu()"><span class="menu-icon">🎙️</span>Voice Typing</button>
+        <button class="menu-item" onclick="attachFromMenu()"><span class="menu-icon">📎</span>File Attach</button>
+        <button class="menu-item" onclick="openPanel('export')"><span class="menu-icon">⬇️</span>Export Chat</button>
+        <button class="menu-item" onclick="openPanel('install')"><span class="menu-icon">📲</span>Install App</button>
+        <button class="menu-item" onclick="openPanel('profile')"><span class="menu-icon">👤</span>Profile &amp; Stats</button>
+        <button class="menu-item" onclick="openPanel('settings')"><span class="menu-icon">⚙️</span>Settings &amp; Chat Tools</button>
+        <button class="menu-item" onclick="openPanel('backup')"><span class="menu-icon">🔐</span>Backup / Restore / Cache</button>
+        <button class="menu-item" onclick="openPanel('about')"><span class="menu-icon">ℹ️</span>About FREE AI</button>
+      </div>
+      <div class="menu-panel" id="menuPanel">
+        <div class="panel-head">
+          <button class="small-btn" onclick="closePanel()">← Back</button>
+          <h2 id="panelTitle">Menu</h2>
+        </div>
+        <div id="panelContent"></div>
+      </div>
+      <input type="file" id="backupInput" accept="application/json,.json" style="display:none" onchange="importBackup(event)" />
+      <input type="file" id="editorInput" accept="image/*" style="display:none" onchange="handleEditorSelect(event)" />
     </aside>
 
     <!-- Header (Clean - No Copy Button Here) -->
@@ -564,7 +676,7 @@
       </div>
 
       <div class="mode-row">
-        <button class="pill" id="searchPill" onclick="this.classList.toggle('active')">
+        <button class="pill" id="searchPill" onclick="toggleMode(this,'search')">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
@@ -572,7 +684,7 @@
           Search
         </button>
 
-        <button class="pill" id="thinkPill" onclick="this.classList.toggle('active')">
+        <button class="pill" id="thinkPill" onclick="toggleMode(this,'think')">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
             <path d="M12 2L14 9L21 11L14 13L12 20L10 13L3 11L10 9L12 2Z"/>
           </svg>
@@ -582,7 +694,7 @@
 
       <div class="input-box">
         <!-- Hidden File Input for Gallery / Images -->
-        <input type="file" id="imageInput" accept="image/*" style="display: none;" onchange="handleImageSelect(event)" />
+        <input type="file" id="imageInput" accept="image/*,.txt,.md,.csv,.json,.log" style="display: none;" onchange="handleImageSelect(event)" />
 
         <button class="circle-btn" onclick="document.getElementById('imageInput').click()" title="Upload Image" aria-label="Add image">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -593,14 +705,14 @@
 
         <input type="text" id="userInput" placeholder="Message FREE AI..." onkeydown="if(event.key==='Enter') sendMessage()" />
 
-        <button class="circle-btn" onclick="startVoiceInput(this)" aria-label="Voice">
+        <button class="circle-btn" id="micBtn" onclick="startVoiceInput(this)" aria-label="Voice">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
             <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
           </svg>
         </button>
 
-        <button class="circle-btn send-btn" onclick="sendMessage()" aria-label="Send">
+        <button class="circle-btn send-btn" id="sendBtn" onclick="sendMessage(true)" aria-label="Send">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <line x1="12" y1="19" x2="12" y2="5"></line>
             <polyline points="5 12 12 5 19 12"></polyline>
@@ -611,6 +723,20 @@
       <div class="disclaimer">FREE AI can make mistakes. Check important info.</div>
     </div>
   </div>
+
+    <div class="sheet-overlay" id="sheetOverlay" onclick="closeActionSheet()"></div>
+    <div class="action-sheet" id="actionSheet">
+      <button class="sheet-btn" onclick="sheetAction('copy')">📋 Copy</button>
+      <button class="sheet-btn" onclick="sheetAction('listen')">🔊 Listen / Suno</button>
+      <button class="sheet-btn" onclick="sheetAction('edit')">✏️ Edit</button>
+      <button class="sheet-btn" onclick="sheetAction('forward')">↪ Forward</button>
+      <button class="sheet-btn" onclick="sheetAction('reply')">↩ Reply</button>
+      <button class="sheet-btn" onclick="sheetAction('star')">⭐ Favorite</button>
+      <button class="sheet-btn" onclick="sheetAction('pin')">📌 Pin</button>
+      <button class="sheet-btn" onclick="sheetAction('share')">📤 Share</button>
+      <button class="sheet-btn" onclick="sheetAction('delete')">🗑 Delete</button>
+      <button class="sheet-btn" onclick="closeActionSheet()">Cancel</button>
+    </div>
 
   <script>
     // AI reply apne server se aata hai. API key code me nahi dalni hai.
@@ -873,6 +999,956 @@
       aiBubble.textContent = reply;
       mainArea.scrollTop = mainArea.scrollHeight;
     }
+
+    /* ===== Purane FREE AI ke sab menu features ===== */
+    const menuHome = document.getElementById('menuHome');
+    const menuPanel = document.getElementById('menuPanel');
+    const panelTitle = document.getElementById('panelTitle');
+    const panelContent = document.getElementById('panelContent');
+    const sendBtn = document.getElementById('sendBtn');
+    const micBtn = document.getElementById('micBtn');
+    const SEND_ARROW_HTML = sendBtn ? sendBtn.innerHTML : '↑';
+
+    let currentChatId = String(Date.now());
+    let currentMessages = [];
+    let currentCategory = 'General';
+    let selectedTextContext = '';
+    let replyQuote = '';
+    let activeRequest = null;
+    let deferredInstallPrompt = null;
+    let sheetTarget = null;
+    let editorImage = null;
+    let editorRotation = 0;
+    let editorFlipX = 1;
+
+    function storageGet(key, fallback) {
+      try {
+        const value = localStorage.getItem(key);
+        return value ? JSON.parse(value) : fallback;
+      } catch (e) { return fallback; }
+    }
+    function storageSet(key, value) {
+      try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+      catch (e) { showToast('Phone storage full hai, purani gallery saaf karo.'); return false; }
+    }
+    function getChats() { return storageGet('freeai_chats', []); }
+    function getFavorites() { return storageGet('freeai_favorites', []); }
+    function getPinned() { return storageGet('freeai_pinned', []); }
+    function getGallery() { return storageGet('freeai_gallery', []); }
+    function getSettings() {
+      return Object.assign({
+        theme: 'light', accent: '#000000', fontSize: '14.5px', voiceLanguage: 'hi-IN',
+        compact: false, animations: true, autoSave: true, autoVoice: false
+      }, storageGet('freeai_settings', {}));
+    }
+    function getProfile() {
+      return Object.assign({ name: 'Guest', avatar: '😎', bio: '' }, storageGet('freeai_profile', {}));
+    }
+    function escHtml(value) {
+      return String(value == null ? '' : value)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function applySettings() {
+      const settings = getSettings();
+      document.body.classList.toggle('dark', settings.theme === 'dark');
+      document.body.classList.toggle('compact', !!settings.compact);
+      document.body.classList.toggle('no-anim', !settings.animations);
+      document.documentElement.style.setProperty('--accent', settings.theme === 'dark' && (!settings.accent || settings.accent === '#000000') ? '#2563eb' : (settings.accent || '#000000'));
+      document.documentElement.style.setProperty('--msg-size', settings.fontSize || '14.5px');
+    }
+    function updateSetting(key, value) {
+      const settings = getSettings();
+      settings[key] = value;
+      storageSet('freeai_settings', settings);
+      applySettings();
+      showToast('Setting save ho gayi.');
+    }
+    function refreshMenuLabels() {
+      const profile = getProfile();
+      const chats = getChats();
+      const favorites = getFavorites();
+      const pinned = getPinned();
+      const gallery = getGallery();
+      const nameLabel = document.getElementById('profileNameLabel');
+      const statsLabel = document.getElementById('profileStatsLabel');
+      if (nameLabel) nameLabel.textContent = (profile.avatar || '😎') + ' ' + (profile.name || 'Guest');
+      if (statsLabel) statsLabel.textContent = chats.length + ' chats · ' + favorites.length + ' favorites · ' + gallery.length + ' photos';
+      const historyCount = document.getElementById('historyCount');
+      const favoriteCount = document.getElementById('favoriteCount');
+      const galleryCount = document.getElementById('galleryCount');
+      if (historyCount) historyCount.textContent = chats.length || '';
+      if (favoriteCount) favoriteCount.textContent = (favorites.length + pinned.length) || '';
+      if (galleryCount) galleryCount.textContent = gallery.length || '';
+    }
+    async function checkAiStatus() {
+      const label = document.getElementById('aiStatusLabel');
+      if (!label) return;
+      label.textContent = '● AI check ho raha hai...';
+      try {
+        const res = await fetch('/api/health', { cache: 'no-store' });
+        const data = await res.json().catch(() => ({}));
+        label.textContent = res.ok && data.configured ? '● AI Ready' : '● AI setup pending';
+      } catch (e) {
+        label.textContent = '● AI abhi nahi mil raha, phir try karo';
+      }
+    }
+    function toggleSidebar(forceOpen) {
+      const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : !sidebar.classList.contains('open');
+      sidebar.classList.toggle('open', shouldOpen);
+      overlay.style.display = shouldOpen ? 'block' : 'none';
+      if (shouldOpen) { refreshMenuLabels(); checkAiStatus(); }
+    }
+    function closeSidebar() { toggleSidebar(false); }
+    function newChatFromMenu() { resetChat(); closeSidebar(); userInput.focus(); }
+    function voiceFromMenu() { closeSidebar(); startVoiceInput(micBtn); }
+    function attachFromMenu() { closeSidebar(); imageInput.click(); }
+    function openPanel(name) {
+      menuHome.style.display = 'none';
+      menuPanel.classList.add('open');
+      const titles = {
+        history: 'Chat History', favorites: 'Favorites & Pinned', gallery: 'Image Gallery',
+        photoEdit: 'Free Photo Edit', export: 'Export Chat', install: 'Install App',
+        profile: 'Profile & Stats', settings: 'Settings & Chat Tools',
+        backup: 'Backup / Restore / Cache', about: 'About FREE AI'
+      };
+      panelTitle.textContent = titles[name] || 'Menu';
+      const renderers = {
+        history: renderHistoryPanel, favorites: renderFavoritesPanel, gallery: renderGalleryPanel,
+        photoEdit: renderPhotoEditPanel, export: renderExportPanel, install: renderInstallPanel,
+        profile: renderProfilePanel, settings: renderSettingsPanel, backup: renderBackupPanel,
+        about: renderAboutPanel
+      };
+      (renderers[name] || renderAboutPanel)();
+      sidebar.scrollTop = 0;
+    }
+    function closePanel() {
+      menuPanel.classList.remove('open');
+      menuHome.style.display = 'block';
+      panelContent.innerHTML = '';
+      refreshMenuLabels();
+    }
+    function saveCurrentChat() {
+      const settings = getSettings();
+      if (!settings.autoSave || !currentMessages.length) return;
+      const chats = getChats();
+      const firstUser = currentMessages.find(m => m.role === 'user');
+      const chat = {
+        id: currentChatId,
+        title: (firstUser ? firstUser.text : 'New Chat').slice(0, 70) || 'Photo chat',
+        category: currentCategory,
+        date: new Date().toLocaleString(),
+        messages: currentMessages.map(m => ({ id: m.id, role: m.role, text: m.text, apiText: m.apiText || m.text }))
+      };
+      const index = chats.findIndex(c => c.id === currentChatId);
+      if (index >= 0) chats[index] = chat; else chats.unshift(chat);
+      storageSet('freeai_chats', chats.slice(0, 60));
+      refreshMenuLabels();
+    }
+    function renderHistoryPanel() {
+      panelContent.innerHTML =
+        '<input class="panel-input" id="historySearch" placeholder="Chat search karo..." oninput="renderHistoryList()" />' +
+        '<label class="panel-label">Category</label>' +
+        '<select class="panel-select" id="historyCategory" onchange="renderHistoryList()">' +
+          '<option>All Categories</option><option>General</option><option>Study</option><option>Work</option><option>Code</option>' +
+        '</select>' +
+        '<div style="height:10px"></div><div id="historyList"></div>' +
+        '<div style="height:10px"></div>' +
+        '<button class="panel-btn" onclick="exportChat(\'txt\')">⬇ TXT Export</button>' +
+        '<button class="panel-btn" onclick="exportChat(\'html\')">⬇ HTML Export</button>' +
+        '<button class="panel-btn" onclick="exportChat(\'pdf\')">🖨 PDF / Print</button>' +
+        '<button class="panel-btn" onclick="clearAllHistory()">🗑 Clear All History</button>';
+      renderHistoryList();
+    }
+    function renderHistoryList() {
+      const list = document.getElementById('historyList');
+      if (!list) return;
+      const query = (document.getElementById('historySearch')?.value || '').toLowerCase();
+      const category = document.getElementById('historyCategory')?.value || 'All Categories';
+      const chats = getChats().filter(chat =>
+        (category === 'All Categories' || (chat.category || 'General') === category) &&
+        (!query || (chat.title + ' ' + chat.messages.map(m => m.text).join(' ')).toLowerCase().includes(query))
+      );
+      if (!chats.length) {
+        list.innerHTML = '<div class="panel-card">Abhi koi saved chat nahi hai. Sawal poochho, chat yahan save ho jayegi.</div>';
+        return;
+      }
+      list.innerHTML = chats.map(chat =>
+        '<div class="history-row">' +
+          '<div class="history-item" onclick="loadChat(\'' + escHtml(chat.id) + '\')">' + escHtml(chat.title) +
+            '<small>' + escHtml(chat.category || 'General') + ' · ' + escHtml(chat.date || '') + '</small></div>' +
+          '<button class="delete-btn" onclick="deleteChat(\'' + escHtml(chat.id) + '\')">🗑</button>' +
+        '</div>'
+      ).join('<div style="height:7px"></div>');
+    }
+    function loadChat(id) {
+      const chat = getChats().find(c => c.id === id);
+      if (!chat) return;
+      currentChatId = chat.id;
+      currentCategory = chat.category || 'General';
+      currentMessages = chat.messages.map(m => ({ id: m.id || String(Date.now() + Math.random()), role: m.role, text: m.text, apiText: m.apiText || m.text }));
+      chatMessages.innerHTML = '';
+      welcomeScreen.style.display = 'none';
+      chatMessages.style.display = 'flex';
+      let lastUserText = '';
+      currentMessages.forEach(m => {
+        if (m.role === 'user') lastUserText = m.text;
+        addMessage(m.text, m.role === 'user' ? 'user' : 'ai', null, m.role === 'user' ? m.text : lastUserText, m.id);
+      });
+      closeSidebar();
+      mainArea.scrollTop = mainArea.scrollHeight;
+    }
+    function deleteChat(id) {
+      storageSet('freeai_chats', getChats().filter(c => c.id !== id));
+      if (id === currentChatId) resetChat();
+      renderHistoryList(); refreshMenuLabels(); showToast('Chat delete ho gayi.');
+    }
+    function clearAllHistory() {
+      if (!confirm('Saari chat history delete kar dein?')) return;
+      storageSet('freeai_chats', []);
+      resetChat();
+      renderHistoryList(); refreshMenuLabels(); showToast('History saaf ho gayi.');
+    }
+    function toggleSavedText(key, text) {
+      const items = storageGet(key, []);
+      const index = items.findIndex(item => item.text === text);
+      if (index >= 0) items.splice(index, 1);
+      else items.unshift({ text: text, date: new Date().toLocaleString() });
+      storageSet(key, items.slice(0, 80));
+      refreshMenuLabels();
+      return index < 0;
+    }
+    function isSavedText(key, text) { return storageGet(key, []).some(item => item.text === text); }
+    function renderFavoritesPanel() {
+      const favorites = getFavorites();
+      const pinned = getPinned();
+      function section(title, items, key) {
+        if (!items.length) return '<h3 style="margin:12px 0 7px">' + title + '</h3><div class="panel-card">Abhi kuch save nahi hai.</div>';
+        return '<h3 style="margin:12px 0 7px">' + title + '</h3>' + items.map((item, index) =>
+          '<div class="saved-row"><div class="history-item" onclick="copySavedText(\'' + key + '\',' + index + ')">' +
+          escHtml(item.text.slice(0, 220)) + '<small>' + escHtml(item.date || '') + ' · tap karke copy</small></div>' +
+          '<button class="delete-btn" onclick="deleteSavedText(\'' + key + '\',' + index + ')">🗑</button></div>'
+        ).join('<div style="height:7px"></div>');
+      }
+      panelContent.innerHTML = section('⭐ Favorites', favorites, 'freeai_favorites') + section('📌 Pinned', pinned, 'freeai_pinned');
+    }
+    function copySavedText(key, index) {
+      const item = storageGet(key, [])[index];
+      if (item) copyText(item.text, null);
+    }
+    function deleteSavedText(key, index) {
+      const items = storageGet(key, []);
+      items.splice(index, 1);
+      storageSet(key, items);
+      renderFavoritesPanel(); refreshMenuLabels();
+    }
+    function saveGalleryImage(dataUrl) {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, 640 / Math.max(img.width, img.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        const small = canvas.toDataURL('image/jpeg', 0.78);
+        const gallery = getGallery().filter(item => item !== small);
+        gallery.unshift(small);
+        storageSet('freeai_gallery', gallery.slice(0, 24));
+        refreshMenuLabels();
+      };
+      img.src = dataUrl;
+    }
+    function renderGalleryPanel() {
+      const gallery = getGallery();
+      if (!gallery.length) {
+        panelContent.innerHTML = '<div class="panel-card">Abhi gallery khaali hai. Plus button se photo bhejo, photo yahan save ho jayegi.</div>' +
+          '<div style="height:10px"></div><button class="panel-btn primary" onclick="attachFromMenu()">📎 Photo Chuno</button>';
+        return;
+      }
+      panelContent.innerHTML = '<div class="gallery-grid">' + gallery.map((src, index) =>
+        '<div class="gallery-item"><img src="' + src + '" alt="Saved photo" onclick="useGalleryImage(' + index + ')" />' +
+        '<div class="gallery-actions"><button onclick="useGalleryImage(' + index + ')">Use</button>' +
+        '<button onclick="editGalleryImage(' + index + ')">Edit</button>' +
+        '<button onclick="deleteGalleryImage(' + index + ')">🗑</button></div></div>'
+      ).join('') + '</div>';
+    }
+    function useGalleryImage(index) {
+      const src = getGallery()[index];
+      if (!src) return;
+      selectedImageDataUrl = src;
+      selectedTextContext = '';
+      previewImg.src = src;
+      previewName.textContent = 'Gallery photo';
+      imagePreviewBar.style.display = 'flex';
+      closeSidebar();
+      userInput.focus();
+      showToast('Photo lag gayi, sawal likhkar bhejo.');
+    }
+    function deleteGalleryImage(index) {
+      const gallery = getGallery();
+      gallery.splice(index, 1);
+      storageSet('freeai_gallery', gallery);
+      renderGalleryPanel(); refreshMenuLabels();
+    }
+
+    function renderPhotoEditPanel() {
+      panelContent.innerHTML =
+        '<div class="panel-card">Ye photo edit phone ke andar free hota hai. Brightness, rang, ghumana aur download sab yahin hoga.</div>' +
+        '<div style="height:10px"></div>' +
+        '<button class="panel-btn primary" onclick="document.getElementById(\'editorInput\').click()">🎨 Photo Chuno</button>' +
+        '<div style="height:10px"></div><canvas class="editor-canvas" id="editorCanvas"></canvas>' +
+        '<label class="panel-label">Brightness</label><input type="range" id="editBrightness" min="50" max="150" value="100" oninput="renderEditor()" />' +
+        '<label class="panel-label">Contrast</label><input type="range" id="editContrast" min="50" max="150" value="100" oninput="renderEditor()" />' +
+        '<label class="panel-label">Saturation / Rang</label><input type="range" id="editSaturation" min="0" max="200" value="100" oninput="renderEditor()" />' +
+        '<div style="height:10px"></div><div class="editor-grid">' +
+          '<button class="small-btn" onclick="rotateEditor()">↻ Rotate</button>' +
+          '<button class="small-btn" onclick="flipEditor()">⇋ Flip</button>' +
+          '<button class="small-btn" onclick="resetEditor()">Reset</button>' +
+          '<button class="small-btn" onclick="downloadEditor()">⬇ Download</button>' +
+        '</div>';
+      if (editorImage) renderEditor();
+      else if (selectedImageDataUrl) loadEditorImage(selectedImageDataUrl);
+    }
+    function handleEditorSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => loadEditorImage(e.target.result);
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+    function editGalleryImage(index) {
+      const src = getGallery()[index];
+      if (!src) return;
+      openPanel('photoEdit');
+      loadEditorImage(src);
+    }
+    function loadEditorImage(dataUrl) {
+      const img = new Image();
+      img.onload = () => { editorImage = img; editorRotation = 0; editorFlipX = 1; renderEditor(); };
+      img.src = dataUrl;
+    }
+    function renderEditor() {
+      const canvas = document.getElementById('editorCanvas');
+      if (!canvas || !editorImage) return;
+      const brightness = document.getElementById('editBrightness')?.value || 100;
+      const contrast = document.getElementById('editContrast')?.value || 100;
+      const saturation = document.getElementById('editSaturation')?.value || 100;
+      const scale = Math.min(1, 1280 / Math.max(editorImage.width, editorImage.height));
+      const w = Math.round(editorImage.width * scale);
+      const h = Math.round(editorImage.height * scale);
+      const sideways = editorRotation % 180 !== 0;
+      canvas.width = sideways ? h : w;
+      canvas.height = sideways ? w : h;
+      canvas.style.display = 'block';
+      const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.translate(canvas.width / 2, canvas.height / 2);
+      ctx.rotate(editorRotation * Math.PI / 180);
+      ctx.scale(editorFlipX, 1);
+      ctx.filter = 'brightness(' + brightness + '%) contrast(' + contrast + '%) saturate(' + saturation + '%)';
+      ctx.drawImage(editorImage, -w / 2, -h / 2, w, h);
+      ctx.restore();
+    }
+    function rotateEditor() { editorRotation = (editorRotation + 90) % 360; renderEditor(); }
+    function flipEditor() { editorFlipX *= -1; renderEditor(); }
+    function resetEditor() {
+      editorRotation = 0; editorFlipX = 1;
+      ['editBrightness', 'editContrast', 'editSaturation'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = 100;
+      });
+      renderEditor();
+    }
+    function downloadEditor() {
+      const canvas = document.getElementById('editorCanvas');
+      if (!canvas || !editorImage) { showToast('Pehle photo chuno.'); return; }
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+      saveGalleryImage(dataUrl);
+      const link = document.createElement('a');
+      link.href = dataUrl;
+      link.download = 'free-ai-edited-photo.jpg';
+      link.click();
+      showToast('Edited photo download ho gayi.');
+    }
+    function chatAsText() {
+      if (!currentMessages.length) return '';
+      return currentMessages.map(m => (m.role === 'user' ? 'You: ' : 'FREE AI: ') + m.text).join('\n\n');
+    }
+    function downloadTextFile(name, content, type) {
+      const blob = new Blob([content], { type: type || 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url; link.download = name; link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+    function exportChat(kind) {
+      const text = chatAsText();
+      if (!text) { showToast('Pehle chat karo, phir export hoga.'); return; }
+      if (kind === 'html') {
+        downloadTextFile('free-ai-chat.html',
+          '<!doctype html><html><head><meta charset="utf-8"><title>FREE AI Chat</title></head><body><pre>' +
+          escHtml(text) + '</pre></body></html>', 'text/html;charset=utf-8');
+      } else if (kind === 'pdf') {
+        const win = window.open('', '_blank');
+        if (!win) { showToast('Print window nahi khula.'); return; }
+        win.document.write('<title>FREE AI Chat</title><pre style="font-family:sans-serif;white-space:pre-wrap">' + escHtml(text) + '</pre>');
+        win.document.close(); win.focus(); win.print();
+      } else {
+        downloadTextFile('free-ai-chat.txt', text);
+      }
+      showToast('Chat export ho gayi.');
+    }
+    function renderExportPanel() {
+      panelContent.innerHTML =
+        '<div class="panel-card">Abhi wali chat ko file me save karo.</div><div style="height:10px"></div>' +
+        '<button class="panel-btn" onclick="exportChat(\'txt\')">⬇ TXT File</button>' +
+        '<button class="panel-btn" onclick="exportChat(\'html\')">⬇ HTML File</button>' +
+        '<button class="panel-btn" onclick="exportChat(\'pdf\')">🖨 PDF / Print</button>';
+    }
+    function renderInstallPanel() {
+      panelContent.innerHTML =
+        '<div class="panel-card"><p><strong>FREE AI ko phone par app jaise lagao.</strong></p>' +
+        '<p>Button kaam kare to Install dabao. Agar button na aaye, browser ke Share/Menu me jaakar <strong>Add to Home Screen</strong> dabao.</p></div>' +
+        '<div style="height:10px"></div><button class="panel-btn primary" onclick="installApp()">📲 Install App</button>';
+    }
+    async function installApp() {
+      if (!deferredInstallPrompt) {
+        showToast('Browser menu se Add to Home Screen karo.');
+        return;
+      }
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice.catch(() => null);
+      deferredInstallPrompt = null;
+    }
+    function renderProfilePanel() {
+      const profile = getProfile();
+      const chats = getChats();
+      const messageCount = chats.reduce((sum, chat) => sum + chat.messages.length, 0);
+      panelContent.innerHTML =
+        '<label class="panel-label">Naam</label><input class="panel-input" id="profileNameInput" value="' + escHtml(profile.name) + '" />' +
+        '<label class="panel-label">Avatar / Nishan</label><input class="panel-input" id="profileAvatarInput" maxlength="4" value="' + escHtml(profile.avatar) + '" />' +
+        '<label class="panel-label">Apne baare me</label><textarea class="panel-textarea" id="profileBioInput" rows="3">' + escHtml(profile.bio) + '</textarea>' +
+        '<div style="height:10px"></div><button class="panel-btn primary" onclick="saveProfile()">Profile Save Karo</button>' +
+        '<div style="height:10px"></div><div class="panel-card">' +
+          '<p><strong>Stats</strong></p><p>Saved chats: ' + chats.length + '</p><p>Saved messages: ' + messageCount + '</p>' +
+          '<p>Favorites: ' + getFavorites().length + ' · Pinned: ' + getPinned().length + '</p>' +
+          '<p>Gallery photos: ' + getGallery().length + '</p></div>';
+    }
+    function saveProfile() {
+      storageSet('freeai_profile', {
+        name: document.getElementById('profileNameInput').value.trim() || 'Guest',
+        avatar: document.getElementById('profileAvatarInput').value.trim() || '😎',
+        bio: document.getElementById('profileBioInput').value.trim()
+      });
+      refreshMenuLabels();
+      showToast('Profile save ho gayi.');
+    }
+    function renderSettingsPanel() {
+      const s = getSettings();
+      panelContent.innerHTML =
+        '<button class="panel-btn" onclick="continueChat()">📄 Continue Jawab</button>' +
+        '<button class="panel-btn" onclick="clearCurrentChat()">🧹 Clear Chat</button>' +
+        '<button class="panel-btn" onclick="pauseResumeVoice()">⏯ Pause / Resume Voice</button>' +
+        '<button class="panel-btn" onclick="stopVoice()">⏹ Stop Voice</button>' +
+        '<label class="panel-label">Chat Category</label>' +
+        '<select class="panel-select" onchange="setChatCategory(this.value)">' +
+          ['General', 'Study', 'Work', 'Code'].map(c => '<option ' + (currentCategory === c ? 'selected' : '') + '>' + c + '</option>').join('') +
+        '</select>' +
+        '<label class="panel-label">Theme Mode</label>' +
+        '<select class="panel-select" onchange="updateSetting(\'theme\',this.value)">' +
+          '<option value="light" ' + (s.theme === 'light' ? 'selected' : '') + '>Light</option>' +
+          '<option value="dark" ' + (s.theme === 'dark' ? 'selected' : '') + '>Dark</option></select>' +
+        '<label class="panel-label">Accent Color</label>' +
+        '<select class="panel-select" onchange="updateSetting(\'accent\',this.value)">' +
+          '<option value="#000000" ' + (s.accent === '#000000' ? 'selected' : '') + '>Black</option>' +
+          '<option value="#7c3aed" ' + (s.accent === '#7c3aed' ? 'selected' : '') + '>Violet</option>' +
+          '<option value="#059669" ' + (s.accent === '#059669' ? 'selected' : '') + '>Emerald</option>' +
+          '<option value="#d97706" ' + (s.accent === '#d97706' ? 'selected' : '') + '>Amber</option>' +
+          '<option value="#db2777" ' + (s.accent === '#db2777' ? 'selected' : '') + '>Rose</option></select>' +
+        '<label class="panel-label">Font Size</label>' +
+        '<select class="panel-select" onchange="updateSetting(\'fontSize\',this.value)">' +
+          '<option value="13.5px" ' + (s.fontSize === '13.5px' ? 'selected' : '') + '>Chhota</option>' +
+          '<option value="14.5px" ' + (s.fontSize === '14.5px' ? 'selected' : '') + '>Normal</option>' +
+          '<option value="16.5px" ' + (s.fontSize === '16.5px' ? 'selected' : '') + '>Bada</option></select>' +
+        '<label class="panel-label">Voice Language</label>' +
+        '<select class="panel-select" onchange="updateSetting(\'voiceLanguage\',this.value)">' +
+          '<option value="hi-IN" ' + (s.voiceLanguage === 'hi-IN' ? 'selected' : '') + '>Hindi</option>' +
+          '<option value="en-US" ' + (s.voiceLanguage === 'en-US' ? 'selected' : '') + '>English</option></select>' +
+        '<div class="check-row"><span>Compact Design</span><input type="checkbox" ' + (s.compact ? 'checked' : '') + ' onchange="updateSetting(\'compact\',this.checked)" /></div>' +
+        '<div class="check-row"><span>Animations</span><input type="checkbox" ' + (s.animations ? 'checked' : '') + ' onchange="updateSetting(\'animations\',this.checked)" /></div>' +
+        '<div class="check-row"><span>Auto Save Chat</span><input type="checkbox" ' + (s.autoSave ? 'checked' : '') + ' onchange="updateSetting(\'autoSave\',this.checked)" /></div>' +
+        '<div class="check-row"><span>Auto Voice Jawab</span><input type="checkbox" ' + (s.autoVoice ? 'checked' : '') + ' onchange="updateSetting(\'autoVoice\',this.checked)" /></div>';
+    }
+    function setChatCategory(value) {
+      currentCategory = value;
+      saveCurrentChat();
+      showToast('Category ' + value + ' ho gayi.');
+    }
+    function continueChat() {
+      closeSidebar();
+      userInput.value = 'Continue from where you stopped, simple words me.';
+      sendMessage();
+    }
+    function clearCurrentChat() {
+      if (!confirm('Abhi wali chat screen se saaf kar dein? Saved history alag rahegi.')) return;
+      resetChat();
+      closeSidebar();
+    }
+    function pauseResumeVoice() {
+      if (!('speechSynthesis' in window)) { showToast('Voice is browser me nahi hai.'); return; }
+      if (speechSynthesis.paused) speechSynthesis.resume(); else speechSynthesis.pause();
+    }
+    function stopVoice() {
+      if ('speechSynthesis' in window) speechSynthesis.cancel();
+      showToast('Voice band ho gayi.');
+    }
+    function renderBackupPanel() {
+      panelContent.innerHTML =
+        '<div class="panel-card">Chat, favorites, gallery, profile aur settings ki ek backup file banao. Wahi file baad me Restore se wapas la sakte ho.</div>' +
+        '<div style="height:10px"></div>' +
+        '<button class="panel-btn" onclick="exportBackup()">💾 Backup JSON</button>' +
+        '<button class="panel-btn" onclick="document.getElementById(\'backupInput\').click()">♻ Restore JSON</button>' +
+        '<button class="panel-btn" onclick="clearSiteCache()">🧹 Clear Cache</button>';
+    }
+    function exportBackup() {
+      const backup = {
+        app: 'FREE AI', version: 1, date: new Date().toISOString(),
+        chats: getChats(), favorites: getFavorites(), pinned: getPinned(), gallery: getGallery(),
+        settings: getSettings(), profile: getProfile()
+      };
+      downloadTextFile('free-ai-backup.json', JSON.stringify(backup, null, 2), 'application/json;charset=utf-8');
+      showToast('Backup file ban gayi.');
+    }
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (!data || data.app !== 'FREE AI') throw new Error('Galat file');
+          if (Array.isArray(data.chats)) storageSet('freeai_chats', data.chats);
+          if (Array.isArray(data.favorites)) storageSet('freeai_favorites', data.favorites);
+          if (Array.isArray(data.pinned)) storageSet('freeai_pinned', data.pinned);
+          if (Array.isArray(data.gallery)) storageSet('freeai_gallery', data.gallery);
+          if (data.settings) storageSet('freeai_settings', data.settings);
+          if (data.profile) storageSet('freeai_profile', data.profile);
+          applySettings(); refreshMenuLabels();
+          showToast('Backup wapas aa gaya.');
+        } catch (err) {
+          showToast('Ye FREE AI backup file nahi hai.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+    async function clearSiteCache() {
+      try {
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(key => caches.delete(key)));
+        }
+        showToast('Cache saaf ho gaya. Page dobara kholo.');
+      } catch (e) {
+        showToast('Cache saaf nahi hua.');
+      }
+    }
+    function renderAboutPanel() {
+      panelContent.innerHTML =
+        '<div class="panel-card"><p><strong>FREE AI</strong></p>' +
+        '<p>Simple design me chat, photo sawal, voice typing, history, favorites, gallery, free photo edit, export, profile, settings aur backup.</p>' +
+        '<p>Chat aur photo gallery isi phone/browser me save hoti hai. Browser data saaf karne se ye hat sakti hai, isliye Backup bana lena.</p>' +
+        '<p>AI jawab me galti ho sakti hai. Zaroori baat check kar lena.</p></div>' +
+        '<div style="height:10px"></div><button class="panel-btn" onclick="checkAiStatus();showToast(\'AI check ho raha hai...\')">AI Status Check Karo</button>';
+    }
+
+    function renderMarkdown(rawText) {
+      const codeBlocks = [];
+      let text = String(rawText || '').replace(/```[^\n]*\n?([\s\S]*?)```/g, function(match, code) {
+        codeBlocks.push(code.replace(/\n$/, ''));
+        return '\u0000CODE' + (codeBlocks.length - 1) + '\u0000';
+      });
+      text = escHtml(text)
+        .replace(/^###\s+(.+)$/gm, '<h3>$1</h3>')
+        .replace(/^##\s+(.+)$/gm, '<h2>$1</h2>')
+        .replace(/^#\s+(.+)$/gm, '<h1>$1</h1>')
+        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*([^*\n]+)\*/g, '<em>$1</em>')
+        .replace(/`([^`\n]+)`/g, '<code>$1</code>')
+        .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
+        .replace(/^\s*[-•]\s+(.+)$/gm, '• $1')
+        .replace(/\n/g, '<br>');
+      codeBlocks.forEach((code, index) => {
+        text = text.replace('\u0000CODE' + index + '\u0000',
+          '<pre><code>' + escHtml(code) + '</code></pre>');
+      });
+      return text;
+    }
+    function setBubbleText(bubble, text, isAi) {
+      bubble.dataset.raw = text;
+      const oldImage = bubble.querySelector('img.chat-img');
+      bubble.innerHTML = '';
+      if (oldImage) bubble.appendChild(oldImage);
+      const body = document.createElement('div');
+      if (isAi) body.innerHTML = renderMarkdown(text);
+      else body.textContent = text;
+      bubble.appendChild(body);
+      bubble.querySelectorAll('pre').forEach(pre => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'code-copy-btn';
+        button.textContent = 'Copy';
+        button.onclick = () => copyText(pre.querySelector('code').innerText, button);
+        pre.appendChild(button);
+      });
+    }
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) { showToast('Voice is browser me nahi hai.'); return; }
+      const clean = String(text || '').replace(/```[\s\S]*?```/g, ' code ').replace(/[*_`#>\-]/g, ' ').trim();
+      if (!clean) return;
+      speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(clean);
+      utterance.lang = /[\u0900-\u097F]/.test(clean) ? 'hi-IN' : getSettings().voiceLanguage;
+      speechSynthesis.speak(utterance);
+    }
+    function makeActionButton(title, html, onClick, className) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'action-btn ' + (className || '');
+      button.title = title;
+      button.setAttribute('aria-label', title);
+      button.innerHTML = html;
+      button.onclick = onClick;
+      return button;
+    }
+    function addMessage(text, sender, imgUrl = null, originalPrompt = '', messageId = '') {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'msg-wrapper ' + sender;
+      wrapper.dataset.id = messageId || String(Date.now() + Math.random());
+      wrapper.dataset.prompt = originalPrompt || text || '';
+
+      const bubble = document.createElement('div');
+      bubble.className = 'msg ' + sender;
+      if (imgUrl) {
+        const img = document.createElement('img');
+        img.src = imgUrl;
+        img.className = 'chat-img';
+        img.alt = 'Photo';
+        bubble.appendChild(img);
+      }
+      setBubbleText(bubble, text || '', sender === 'ai');
+      wrapper.appendChild(bubble);
+
+      let pressTimer = null;
+      let startX = 0, startY = 0;
+      const cancelPress = () => clearTimeout(pressTimer);
+      bubble.addEventListener('pointerdown', event => {
+        startX = event.clientX; startY = event.clientY;
+        cancelPress();
+        pressTimer = setTimeout(() => openActionSheet(wrapper), 560);
+      });
+      bubble.addEventListener('pointermove', event => {
+        if (Math.hypot(event.clientX - startX, event.clientY - startY) > 10) cancelPress();
+      });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(name => bubble.addEventListener(name, cancelPress));
+
+      if (sender === 'ai') {
+        const actions = document.createElement('div');
+        actions.className = 'msg-actions';
+        const raw = () => bubble.dataset.raw || bubble.textContent || '';
+
+        const likeBtn = makeActionButton('Like',
+          '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path></svg>',
+          () => { likeBtn.classList.toggle('active'); dislikeBtn.classList.remove('active'); });
+        const dislikeBtn = makeActionButton('Dislike',
+          '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"></path></svg>',
+          () => { dislikeBtn.classList.toggle('active'); likeBtn.classList.remove('active'); });
+        const regenBtn = makeActionButton('Regenerate / Dobara Jawab',
+          '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>',
+          async () => {
+            if (activeRequest) return;
+            const prompt = wrapper.dataset.prompt || 'Hello';
+            const entryIndex = currentMessages.findIndex(m => m.id === wrapper.dataset.id);
+            const beforeMessages = entryIndex >= 0 ? currentMessages.slice(0, entryIndex) : currentMessages.slice();
+            setBubbleText(bubble, 'Thinking...', true);
+            const controller = new AbortController();
+            activeRequest = controller; setBusy(true);
+            const reply = await fetchAIReply(prompt, null, controller.signal, beforeMessages);
+            activeRequest = null; setBusy(false);
+            setBubbleText(bubble, reply, true);
+            const entry = currentMessages.find(m => m.id === wrapper.dataset.id);
+            if (entry) entry.text = reply;
+            saveCurrentChat();
+          });
+        const shareBtn = makeActionButton('Share',
+          '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><polyline points="16 6 12 2 8 6"></polyline><line x1="12" y1="2" x2="12" y2="15"></line></svg>',
+          () => {
+            if (navigator.share) navigator.share({ text: raw() }).catch(() => {});
+            else copyText(raw(), shareBtn);
+          });
+        const copyBtn = makeActionButton('Copy',
+          '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>',
+          () => copyText(raw(), copyBtn));
+        const listenBtn = makeActionButton('Listen / Suno',
+          '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 5 6 9H3v6h3l5 4z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M18.5 5.5a9 9 0 0 1 0 13"></path></svg>',
+          () => speakText(raw()));
+        const starBtn = makeActionButton('Favorite',
+          '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>',
+          () => {
+            const saved = toggleSavedText('freeai_favorites', raw());
+            starBtn.classList.toggle('active', saved);
+            showToast(saved ? 'Favorite me save ho gaya.' : 'Favorite se hat gaya.');
+          }, 'star-btn');
+        if (isSavedText('freeai_favorites', text)) starBtn.classList.add('active');
+        const moreBtn = makeActionButton('More',
+          '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="19" cy="12" r="2"></circle></svg>',
+          () => openActionSheet(wrapper));
+
+        actions.append(likeBtn, dislikeBtn, regenBtn, shareBtn, copyBtn, listenBtn, starBtn, moreBtn);
+        wrapper.appendChild(actions);
+      }
+
+      chatMessages.appendChild(wrapper);
+      mainArea.scrollTop = mainArea.scrollHeight;
+      return bubble;
+    }
+    function openActionSheet(wrapper) {
+      sheetTarget = wrapper;
+      document.getElementById('sheetOverlay').style.display = 'block';
+      document.getElementById('actionSheet').classList.add('open');
+    }
+    function closeActionSheet() {
+      sheetTarget = null;
+      document.getElementById('sheetOverlay').style.display = 'none';
+      document.getElementById('actionSheet').classList.remove('open');
+    }
+    function sheetAction(action) {
+      if (!sheetTarget) return;
+      const wrapper = sheetTarget;
+      const bubble = wrapper.querySelector('.msg');
+      const text = bubble.dataset.raw || bubble.textContent || '';
+      closeActionSheet();
+      if (action === 'copy') copyText(text, null);
+      else if (action === 'listen') speakText(text);
+      else if (action === 'edit') { userInput.value = text; userInput.focus(); }
+      else if (action === 'forward') { resetChat(); userInput.value = text; userInput.focus(); }
+      else if (action === 'reply') {
+        replyQuote = text.slice(0, 160);
+        userInput.placeholder = 'Reply: ' + replyQuote.slice(0, 45) + '...';
+        userInput.focus();
+      } else if (action === 'star') {
+        const saved = toggleSavedText('freeai_favorites', text);
+        const starBtn = wrapper.querySelector('.star-btn');
+        if (starBtn) starBtn.classList.toggle('active', saved);
+        showToast(saved ? 'Favorite me save ho gaya.' : 'Favorite se hat gaya.');
+      } else if (action === 'pin') {
+        const saved = toggleSavedText('freeai_pinned', text);
+        showToast(saved ? 'Pin ho gaya.' : 'Pin hat gaya.');
+      } else if (action === 'share') {
+        if (navigator.share) navigator.share({ text: text }).catch(() => {});
+        else copyText(text, null);
+      } else if (action === 'delete') {
+        currentMessages = currentMessages.filter(m => m.id !== wrapper.dataset.id);
+        wrapper.remove();
+        saveCurrentChat();
+        if (!currentMessages.length) resetChat();
+        showToast('Message delete ho gaya.');
+      }
+    }
+    function resetChat() {
+      if (activeRequest) activeRequest.abort();
+      currentChatId = String(Date.now());
+      currentMessages = [];
+      currentCategory = 'General';
+      replyQuote = '';
+      chatMessages.innerHTML = '';
+      chatMessages.style.display = 'none';
+      welcomeScreen.style.display = 'flex';
+      userInput.value = '';
+      userInput.placeholder = 'Message FREE AI...';
+      clearSelectedImage();
+    }
+    function quickPrompt(text) {
+      closeSidebar();
+      userInput.value = text;
+      sendMessage();
+    }
+    function toggleMode(button, mode) {
+      button.classList.toggle('active');
+      if (mode === 'search' && button.classList.contains('active')) {
+        showToast('Live internet search abhi nahi hai. AI purani jankari par saaf batayega.');
+      } else if (mode === 'think' && button.classList.contains('active')) {
+        showToast('Deep Think on: jawab detail me aayega.');
+      }
+    }
+    function handleImageSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (file.type.startsWith('image/')) {
+        if (file.size > 5 * 1024 * 1024) { showToast('Photo 5 MB se chhoti rakho.'); event.target.value = ''; return; }
+        const reader = new FileReader();
+        reader.onload = e => {
+          selectedImageDataUrl = e.target.result;
+          selectedTextContext = '';
+          previewImg.src = selectedImageDataUrl;
+          previewImg.style.display = 'block';
+          previewName.textContent = file.name;
+          imagePreviewBar.style.display = 'flex';
+          saveGalleryImage(selectedImageDataUrl);
+        };
+        reader.readAsDataURL(file);
+      } else if (/\.(txt|md|csv|json|log)$/i.test(file.name)) {
+        if (file.size > 2 * 1024 * 1024) { showToast('File 2 MB se chhoti rakho.'); event.target.value = ''; return; }
+        const reader = new FileReader();
+        reader.onload = e => {
+          selectedImageDataUrl = null;
+          selectedTextContext = '\n\n[Attached file: ' + file.name + ']\n' + String(e.target.result).slice(0, 8000);
+          previewImg.src = '';
+          previewImg.style.display = 'none';
+          previewName.textContent = '📎 ' + file.name;
+          imagePreviewBar.style.display = 'flex';
+          showToast('File lag gayi, sawal likhkar bhejo.');
+        };
+        reader.readAsText(file);
+      } else {
+        showToast('Photo ya text file chuno.');
+      }
+      event.target.value = '';
+    }
+    function clearSelectedImage() {
+      selectedImageDataUrl = null;
+      selectedTextContext = '';
+      imageInput.value = '';
+      imagePreviewBar.style.display = 'none';
+      previewImg.src = '';
+      previewImg.style.display = 'block';
+    }
+    function startVoiceInput(btn) {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        showToast('Is browser me mic nahi chalega. Keyboard wala mic use karo.');
+        userInput.focus();
+        return;
+      }
+      const recognition = new SR();
+      recognition.lang = getSettings().voiceLanguage || 'hi-IN';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+      recognition.onstart = () => { if (btn) btn.classList.add('active'); showToast('Boliye, sun raha hu...'); };
+      recognition.onresult = event => {
+        userInput.value = event.results[0][0].transcript;
+        userInput.focus();
+      };
+      recognition.onerror = () => showToast('Mic se awaaz nahi mili, phir try karo.');
+      recognition.onend = () => { if (btn) btn.classList.remove('active'); };
+      try { recognition.start(); }
+      catch (e) { showToast('Mic start nahi hua, phir try karo.'); }
+    }
+    function setBusy(busy) {
+      if (!sendBtn) return;
+      sendBtn.innerHTML = busy ? '■' : SEND_ARROW_HTML;
+      sendBtn.title = busy ? 'Stop' : 'Send';
+      sendBtn.setAttribute('aria-label', busy ? 'Stop' : 'Send');
+    }
+    async function fetchAIReply(promptText, imgUrl = null, signal = null, overrideMessages = null) {
+      try {
+        const source = overrideMessages || currentMessages;
+        const messages = source.slice(-12).map(m => ({
+          role: m.role === 'user' ? 'user' : 'assistant',
+          content: m.apiText || m.text
+        })).filter(m => m.content);
+        if (!messages.length || messages[messages.length - 1].role !== 'user') {
+          messages.push({ role: 'user', content: promptText });
+        }
+        if (imgUrl) {
+          messages[messages.length - 1] = {
+            role: 'user',
+            content: [
+              { type: 'text', text: promptText || 'Please inspect this photo.' },
+              { type: 'image_url', image_url: { url: imgUrl } }
+            ]
+          };
+        }
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ messages: messages }),
+          signal: signal
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) return data.error || 'Jawab nahi mil paya, phir try karo.';
+        return data.reply || data.answer || data.text || data.message || data.error || 'Jawab nahi mil paya, phir try karo.';
+      } catch (err) {
+        if (err && err.name === 'AbortError') return 'Jawab rok diya gaya.';
+        return 'Network error, phir try karo.';
+      }
+    }
+    async function sendMessage(fromSendButton) {
+      if (activeRequest) {
+        if (fromSendButton) activeRequest.abort();
+        return;
+      }
+      const text = userInput.value.trim();
+      const imgUrl = selectedImageDataUrl;
+      const textContext = selectedTextContext;
+      if (!text && !imgUrl && !textContext) return;
+
+      welcomeScreen.style.display = 'none';
+      chatMessages.style.display = 'flex';
+
+      let apiText = text || (imgUrl ? 'User ne ek image bheji hai. Photo dekhkar batao.' : 'Attached file padhkar batao.');
+      if (replyQuote) apiText = '[Reply to: ' + replyQuote + ']\n' + apiText;
+      if (document.getElementById('thinkPill')?.classList.contains('active')) {
+        apiText += '\n\nDeep Think: step by step, detail me aur simple words me jawab do.';
+      }
+      if (document.getElementById('searchPill')?.classList.contains('active')) {
+        apiText += '\n\nNote: Tumhare paas live internet search nahi hai. Agar baat aaj ki ya badalne wali hai to saaf batao ki live jankari nahi hai.';
+      }
+      apiText += textContext;
+
+      const userEntry = {
+        id: String(Date.now()) + '-user', role: 'user',
+        text: text || (imgUrl ? '📷 Photo bheji' : '📎 File bheji'), apiText: apiText
+      };
+      currentMessages.push(userEntry);
+      addMessage(userEntry.text, 'user', imgUrl, text, userEntry.id);
+      userInput.value = '';
+      userInput.placeholder = 'Message FREE AI...';
+      replyQuote = '';
+      clearSelectedImage();
+      saveCurrentChat();
+
+      const aiEntry = { id: String(Date.now()) + '-ai', role: 'assistant', text: 'Thinking...', apiText: 'Thinking...' };
+      const aiBubble = addMessage('Thinking...', 'ai', null, text || 'Image sent', aiEntry.id);
+      const controller = new AbortController();
+      activeRequest = controller;
+      setBusy(true);
+      const reply = await fetchAIReply(apiText, imgUrl, controller.signal);
+      activeRequest = null;
+      setBusy(false);
+      aiEntry.text = reply;
+      aiEntry.apiText = reply;
+      currentMessages.push(aiEntry);
+      setBubbleText(aiBubble, reply, true);
+      const starBtn = aiBubble.parentElement.querySelector('.star-btn');
+      if (starBtn) starBtn.classList.toggle('active', isSavedText('freeai_favorites', reply));
+      saveCurrentChat();
+      if (getSettings().autoVoice) speakText(reply);
+      mainArea.scrollTop = mainArea.scrollHeight;
+    }
+
+    window.addEventListener('beforeinstallprompt', event => {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+    });
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').then(reg => reg.update()).catch(() => {});
+    }
+    applySettings();
+    refreshMenuLabels();
+    checkAiStatus();
+
   </script>
 </body>
 </html>
