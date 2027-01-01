@@ -1950,7 +1950,7 @@
     }
     let voiceRecognition = null;
     let voiceListening = false;
-    async function startVoiceInput(btn) {
+    function startVoiceInput(btn) {
       if (voiceListening && voiceRecognition) {
         try { voiceRecognition.stop(); } catch (e) {}
         return;
@@ -1961,16 +1961,8 @@
         showToast('Keyboard wala mic dabakar bolo, likh jayega.');
         return;
       }
-      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-        try {
-          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          stream.getTracks().forEach(track => track.stop());
-        } catch (e) {
-          userInput.focus();
-          showToast('Mic permission nahi mili. Keyboard wala mic dabakar bolo.');
-          return;
-        }
-      }
+      // iPhone par mic seedha button dabane par hi chalu karna padta hai,
+      // isliye pehle alag se permission maangne wala step hata diya hai.
       const recognition = new SR();
       voiceRecognition = recognition;
       recognition.lang = getSettings().voiceLanguage || 'hi-IN';
