@@ -1,51 +1,532 @@
-<!doctype html><html lang="en"><head>
-<meta name="google-site-verification" content="PtVwEbyIsEm7M3AKzqlwyRBV2QFEgz04dF6iyFSVIM4">
-<meta name="google-site-verification" content="XCLoenWbZ5CPGDeFpHt84aYWGP2g8yPV7_Jd4PuaJk4">
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FREE AI</title><meta name="robots" content="index, follow">
-<meta name="description" content="FREE AI - free AI chat assistant. Ask questions, write stories, translate and get help in Hindi and English.">
-<link rel="canonical" href="https://free-ai-rc5n.onrender.com/"><link rel="icon" href="/image.png"><link rel="manifest" href="/manifest.json">
-<style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system;background:#fff;color:#111}
-header{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;font-weight:700;font-size:20px}
-.badge{border:1px solid #ddd;border-radius:8px;padding:2px 8px;font-size:12px;color:#555}
-main{max-width:720px;margin:auto;padding:30px 20px 140px;text-align:center}
-h1{font-size:28px;line-height:1.15;margin:30px 0 10px}
-.sub{color:#666;font-size:18px}
-.cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0;text-align:left}
-.card{border:1px solid #e5e5e5;border-radius:20px;padding:10px;background:#fff;cursor:pointer}
-.card b{display:block;font-size:18px;margin:12px 0 4px}.card span{color:#777}
-.icon{width:34px;height:34px;border-radius:50%;background:#f3f4f6;display:grid;place-items:center;font-size:20px}
-.chips{text-align:left}.chip{border:1px solid #ddd;background:#fff;border-radius:12px;padding:10px 14px;margin-right:8px}
-#chat{text-align:left;margin-top:20px}.msg{padding:10px;border-radius:18px;margin:10px 0;background:#f3f4f6;white-space:pre-wrap}.me{background:#111;color:#fff;text-align:right}
-form{position:fixed;bottom:24px;left:16px;right:16px;max-width:720px;margin:auto;display:flex;align-items:center;gap:10px;border:1px solid #ddd;border-radius:32px;padding:8px 10px;background:#fff;box-shadow:0 8px 30px rgba(0,0,0,.08)}
-input[type=text]{flex:1;border:0;outline:0;font-size:17px}
-.btn{border:0;background:none;font-size:24px;cursor:pointer}
-.send{background:#111;color:#fff;width:36px;height:36px;border-radius:50%;font-size:20px}
-.note{position:fixed;bottom:4px;left:0;right:0;text-align:center;color:#888;font-size:12px}
-</style></head><body>
-<header><span onclick="alert('Menu')">☰</span><span>✦ FREE AI <span class="badge">FREE</span></span><span onclick="location.reload()">✎</span></header>
-<main>
-<h1>Hello,<br>how can I help<br>you today?</h1>
-<p class="sub">Ask anything, or try one<br>of these to get started.</p>
-<div class="cards">
-<div class="card" onclick="ask('Write an email')"><div class="icon">✎</div><b>Write an email</b><span>Draft, rewrite or polish</span></div>
-<div class="card" onclick="ask('Brainstorm ideas')"><div class="icon">💡</div><b>Brainstorm ideas</b><span>For work, study or life</span></div>
-<div class="card" onclick="ask('Help me code')"><div class="icon">&lt;/&gt;</div><b>Help me code</b><span>Write, debug & explain</span></div>
-<div class="card" onclick="ask('Explain a concept')"><div class="icon">🎓</div><b>Explain a concept</b><span>Make it simple & clear</span></div>
-</div>
-<div class="chips"><button class="chip">🔍 Search</button><button class="chip">✦ Deep Think⌄</button></div>
-<div id="chat"></div>
-</main>
-<form id="f">
-<label class="btn">+<input type="file" id="file" hidden></label>
-<input type="text" id="q" placeholder="Message FREE AI...">
-<button type="button" class="btn" id="mic">🎙</button>
-<button type="button" class="btn">|||</button><button class="send">↑</button>
-</form>
-<div class="note">FREE AI can make mistakes. Check important info.</div>
-<script>
-function ask(t){q.value=t;f.requestSubmit()}
-mic.onclick=()=>{let R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){alert('Mic is browser me nahi chalega');return}let r=new R();r.lang='hi-IN';r.onresult=e=>q.value=e.results[0][0].transcript;r.start()};
-f.onsubmit=async e=>{e.preventDefault();let t=q.value.trim();if(!t)return;q.value='';chat.innerHTML+=`<div class="msg me"></div>`;chat.lastChild.textContent=t;let d=document.createElement('div');d.className='msg';d.textContent='...';chat.appendChild(d);window.scrollTo(0,document.body.scrollHeight);try{let r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:t})});let j=await r.json();d.textContent=j.reply;let b=document.createElement('button');b.textContent='Copy';b.onclick=()=>navigator.clipboard.writeText(d.textContent);d.appendChild(document.createElement('br'));d.appendChild(b);//||j.answer||j.text||j.message||'No reply'}catch{d.textContent='Error, phir try karo'}};
-</script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FREE AI</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f7f7f8;
+      --border: #e5e7eb;
+      --text: #111111;
+      --muted: #6b7280;
+      --accent: #000000;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: #f3f4f6;
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      height: 100vh;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-bottom: 1px solid transparent;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .icon-btn:active {
+      background: var(--surface);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+    }
+
+    .badge {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      background: #fff;
+    }
+
+    /* Main Content */
+    main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .welcome-screen {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding-bottom: 20px;
+    }
+
+    .welcome-screen h1 {
+      font-size: 32px;
+      line-height: 1.15;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      margin-bottom: 14px;
+    }
+
+    .welcome-screen p {
+      font-size: 15px;
+      color: var(--muted);
+      max-width: 260px;
+      line-height: 1.45;
+      margin-bottom: 28px;
+    }
+
+    /* 2x2 Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+    }
+
+    .card:active {
+      background: var(--surface);
+      transform: scale(0.98);
+    }
+
+    .card-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .card h3 {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+
+    .card span {
+      font-size: 12px;
+      color: var(--muted);
+      display: block;
+      line-height: 1.3;
+    }
+
+    /* Chat Area */
+    .chat-messages {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      padding-bottom: 12px;
+    }
+
+    .msg {
+      max-width: 85%;
+      padding: 12px 14px;
+      border-radius: 16px;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: #111;
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg.ai {
+      align-self: flex-start;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+
+    /* Bottom Composer */
+    .composer-area {
+      padding: 8px 14px 16px;
+      background: #fff;
+      flex-shrink: 0;
+    }
+
+    .mode-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .pill.active {
+      background: #111;
+      color: #fff;
+      border-color: #111;
+    }
+
+    .input-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 8px 6px 12px;
+      background: #fff;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+    }
+
+    .input-box input {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 15px;
+      color: var(--text);
+      background: transparent;
+      min-width: 0;
+    }
+
+    .circle-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .send-btn {
+      background: #000;
+      color: #fff;
+    }
+
+    .disclaimer {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    /* Sidebar Drawer */
+    .sidebar-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.35);
+      display: none;
+      z-index: 20;
+    }
+
+    .sidebar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 260px;
+      background: #fff;
+      padding: 20px 16px;
+      box-shadow: 4px 0 20px rgba(0,0,0,0.1);
+      transform: translateX(-100%);
+      transition: transform 0.25s ease;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .sidebar.open {
+      transform: translateX(0);
+    }
+
+    .sidebar h2 {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .history-item {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface);
+      font-size: 13px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Sidebar -->
+    <div class="sidebar-overlay" id="overlay" onclick="toggleSidebar()"></div>
+    <aside class="sidebar" id="sidebar">
+      <h2>Chat History</h2>
+      <div class="history-item" onclick="quickPrompt('Write a professional email')">Write a professional email</div>
+      <div class="history-item" onclick="quickPrompt('Brainstorm startup ideas')">Brainstorm startup ideas</div>
+      <div class="history-item" onclick="quickPrompt('Explain quantum computing')">Explain quantum computing</div>
+    </aside>
+
+    <!-- Header -->
+    <header>
+      <button class="icon-btn" onclick="toggleSidebar()" aria-label="Menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="4" y1="9" x2="20" y2="9"></line>
+          <line x1="4" y1="15" x2="14" y2="15"></line>
+        </svg>
+      </button>
+
+      <div class="brand">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/>
+        </svg>
+        <span>FREE AI</span>
+        <span class="badge">FREE</span>
+      </div>
+
+      <button class="icon-btn" onclick="resetChat()" aria-label="New Chat">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+        </svg>
+      </button>
+    </header>
+
+    <!-- Main Area -->
+    <main id="mainArea">
+      <div class="welcome-screen" id="welcomeScreen">
+        <h1>Hello,<br>how can I help<br>you today?</h1>
+        <p>Ask anything, or try one of these to get started.</p>
+
+        <div class="cards-grid">
+          <button class="card" onclick="quickPrompt('Write a professional email to my client.')">
+            <div class="card-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 20h9"></path>
+                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+              </svg>
+            </div>
+            <h3>Write an email</h3>
+            <span>Draft, rewrite or polish</span>
+          </button>
+
+          <button class="card" onclick="quickPrompt('Brainstorm 5 creative app ideas.')">
+            <div class="card-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 18h6"></path>
+                <path d="M10 22h4"></path>
+                <path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2V18h6v-1.3c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z"></path>
+              </svg>
+            </div>
+            <h3>Brainstorm ideas</h3>
+            <span>For work, study or life</span>
+          </button>
+
+          <button class="card" onclick="quickPrompt('Help me write a responsive navbar in HTML & CSS.')">
+            <div class="card-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="16 18 22 12 16 6"></polyline>
+                <polyline points="8 6 2 12 8 18"></polyline>
+              </svg>
+            </div>
+            <h3>Help me code</h3>
+            <span>Write, debug & explain</span>
+          </button>
+
+          <button class="card" onclick="quickPrompt('Explain how AI works in simple words.')">
+            <div class="card-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+              </svg>
+            </div>
+            <h3>Explain a concept</h3>
+            <span>Make it simple & clear</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="chat-messages" id="chatMessages"></div>
+    </main>
+
+    <!-- Bottom Input -->
+    <div class="composer-area">
+      <div class="mode-row">
+        <button class="pill" id="searchPill" onclick="this.classList.toggle('active')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          Search
+        </button>
+
+        <button class="pill" id="thinkPill" onclick="this.classList.toggle('active')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2L14 9L21 11L14 13L12 20L10 13L3 11L10 9L12 2Z"/>
+          </svg>
+          Deep Think
+        </button>
+      </div>
+
+      <div class="input-box">
+        <button class="circle-btn" onclick="alert('Attachment feature ready!')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
+
+        <input type="text" id="userInput" placeholder="Message FREE AI..." onkeydown="if(event.key==='Enter') sendMessage()" />
+
+        <button class="circle-btn" onclick="alert('Voice input clicked')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+          </svg>
+        </button>
+
+        <button class="circle-btn send-btn" onclick="sendMessage()" aria-label="Send">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="19" x2="12" y2="5"></line>
+            <polyline points="5 12 12 5 19 12"></polyline>
+          </svg>
+        </button>
+      </div>
+
+      <div class="disclaimer">FREE AI can make mistakes. Check important info.</div>
+    </div>
+  </div>
+
+  <script>
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('overlay');
+    const welcomeScreen = document.getElementById('welcomeScreen');
+    const chatMessages = document.getElementById('chatMessages');
+    const userInput = document.getElementById('userInput');
+    const mainArea = document.getElementById('mainArea');
+
+    function toggleSidebar() {
+      const isOpen = sidebar.classList.contains('open');
+      sidebar.classList.toggle('open', !isOpen);
+      overlay.style.display = isOpen ? 'none' : 'block';
+    }
+
+    function resetChat() {
+      chatMessages.innerHTML = '';
+      chatMessages.style.display = 'none';
+      welcomeScreen.style.display = 'flex';
+      userInput.value = '';
+    }
+
+    function quickPrompt(text) {
+      if (sidebar.classList.contains('open')) toggleSidebar();
+      userInput.value = text;
+      sendMessage();
+    }
+
+    function addMessage(text, sender) {
+      const div = document.createElement('div');
+      div.className = 'msg ' + sender;
+      div.textContent = text;
+      chatMessages.appendChild(div);
+      mainArea.scrollTop = mainArea.scrollHeight;
+    }
+
+    function sendMessage() {
+      const text = userInput.value.trim();
+      if (!text) return;
+
+      welcomeScreen.style.display = 'none';
+      chatMessages.style.display = 'flex';
+
+      addMessage(text, 'user');
+      userInput.value = '';
+
+      const isSearch = document.getElementById('searchPill').classList.contains('active');
+      const isThink = document.getElementById('thinkPill').classList.contains('active');
+
+      setTimeout(() => {
+        let modeNote = '';
+        if (isSearch && isThink) modeNote = ' (Search + Deep Think)';
+        else if (isSearch) modeNote = ' (Search mode)';
+        else if (isThink) modeNote = ' (Deep Think mode)';
+
+        addMessage(
+          `Aapne pucha: "${text}"${modeNote}. Yeh ek demo response hai — aap isme apna backend API connect karke real AI chala sakte hain!`,
+          'ai'
+        );
+      }, 500);
+    }
+  </script>
+</body>
+</html>
