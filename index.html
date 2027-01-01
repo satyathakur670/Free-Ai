@@ -659,6 +659,13 @@
     const typingEl = document.getElementById('typingIndicator');
 
     const COPY_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+    
+    const PIN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 3h6l1 7 3 3H5l3-3z"/></svg>';
+    const STAR_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9 6.6 19.8l1.1-6.1L3.2 9.4l6.1-.8z"/></svg>';
+    const SHARE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>';
+    const TRASH_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg>';
+    const SPEAKER_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+    const REFRESH_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.3"/><path d="M21 3v6h-6"/></svg>';
     const CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
 
     let imageData = null, attachedTextContext = '', mode = 'analyze';
@@ -883,20 +890,20 @@
         copyBtn.innerHTML = CHECK_SVG; copyBtn.classList.add('active');
         setTimeout(() => { copyBtn.innerHTML = COPY_SVG; copyBtn.classList.remove('active'); }, 1200);
       };
-      const pinBtn = document.createElement('button'); pinBtn.className = 'icon-btn' + (meta.pinned ? ' active' : ''); pinBtn.textContent = '📌'; pinBtn.title = 'Pin';
+      const pinBtn = document.createElement('button'); pinBtn.className = 'icon-btn' + (meta.pinned ? ' active' : ''); pinBtn.innerHTML = PIN_SVG; pinBtn.title = 'Pin';
       pinBtn.onclick = () => { d.classList.toggle('pinned-msg'); pinBtn.classList.toggle('active'); if (prefs.autoSave) saveCurrentChat(); };
-      const favBtn = document.createElement('button'); favBtn.className = 'icon-btn' + (meta.fav ? ' active' : ''); favBtn.textContent = '⭐'; favBtn.title = 'Favorite';
+      const favBtn = document.createElement('button'); favBtn.className = 'icon-btn' + (meta.fav ? ' active' : ''); favBtn.innerHTML = STAR_SVG; favBtn.title = 'Favorite';
       favBtn.onclick = () => { favBtn.classList.toggle('active'); saveFavoriteMsg(raw(), who); };
-      const shareBtn = document.createElement('button'); shareBtn.className = 'icon-btn'; shareBtn.textContent = '📤'; shareBtn.title = 'Archive/Share';
+      const shareBtn = document.createElement('button'); shareBtn.className = 'icon-btn'; shareBtn.innerHTML = SHARE_SVG; shareBtn.title = 'Archive/Share';
       shareBtn.onclick = () => navigator.share ? navigator.share({ text: raw() }).catch(() => {}) : navigator.clipboard?.writeText(raw());
-      const delBtn = document.createElement('button'); delBtn.className = 'icon-btn'; delBtn.textContent = '🗑'; delBtn.title = 'Delete';
+      const delBtn = document.createElement('button'); delBtn.className = 'icon-btn'; delBtn.innerHTML = TRASH_SVG; delBtn.title = 'Delete';
       delBtn.onclick = () => { wrap.remove(); if (prefs.autoSave) saveCurrentChat(); };
 
       bar.append(copyBtn, pinBtn, favBtn, shareBtn);
       if (who === 'bot') {
-        const spkBtn = document.createElement('button'); spkBtn.className = 'icon-btn'; spkBtn.textContent = '🔊'; spkBtn.title = 'Listen';
+        const spkBtn = document.createElement('button'); spkBtn.className = 'icon-btn'; spkBtn.innerHTML = SPEAKER_SVG; spkBtn.title = 'Listen';
         spkBtn.onclick = () => speak(raw());
-        const regBtn = document.createElement('button'); regBtn.className = 'icon-btn'; regBtn.textContent = '↻'; regBtn.title = 'Regenerate';
+        const regBtn = document.createElement('button'); regBtn.className = 'icon-btn'; regBtn.innerHTML = REFRESH_SVG; regBtn.title = 'Regenerate';
         regBtn.onclick = () => regenerate(wrap);
         bar.append(spkBtn, regBtn);
       }
