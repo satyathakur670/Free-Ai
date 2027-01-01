@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><meta name="google-site-verification" content="PtVwEbyIsEm7M3AKzqlwyRBV2QFEgz04dF6iyFSVIM4"><meta name="google-site-verification" content="XCLoenWbZ5CPGDeFpHt84aYWGP2g8yPV7_Jd4PuaJk4"><meta name="robots" content="index, follow"><meta name="description" content="FREE AI - free AI chat assistant."><link rel="canonical" href="https://free-ai-rc5n.onrender.com/"><link rel="icon" href="/image.png"><link rel="manifest" href="/manifest.json">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>FREE AI</title>
@@ -614,7 +614,7 @@
 
   <script>
     // APNI GEMINI API KEY YAHAN DALEIN:
-    const GEMINI_API_KEY = "YOUR_GEMINI_API_KEY";
+    
 
     const sidebar = document.getElementById('sidebar');
     const overlay = document.getElementById('overlay');
@@ -806,29 +806,11 @@
     }
 
     async function fetchAIReply(promptText) {
-      if (!GEMINI_API_KEY || GEMINI_API_KEY === 'YOUR_GEMINI_API_KEY') {
-        return 'Real AI jawab ke liye code mein "YOUR_GEMINI_API_KEY" ki jagah apni Gemini API key daal dein.';
-      }
-
       try {
-        const res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_API_KEY}`,
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: promptText }] }]
-            })
-          }
-        );
+        const res = await fetch('/api/chat', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({message: promptText})});
         const data = await res.json();
-        return (
-          data?.candidates?.[0]?.content?.parts?.[0]?.text ||
-          'Jawab nahi mil paya. Kripya apni API key check karein.'
-        );
-      } catch (err) {
-        return 'Network error: AI server se connect nahi ho paya.';
-      }
+        return data.reply || data.answer || data.text || data.message || 'Jawab nahi mil paya, phir try karo.';
+      } catch (err) { return 'Network error, phir try karo.'; }
     }
 
     async function sendMessage() {
