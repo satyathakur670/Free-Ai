@@ -1408,12 +1408,31 @@
       if (!currentMessages.length) return '';
       return currentMessages.map(m => (m.role === 'user' ? 'You: ' : 'FREE AI: ') + m.text).join('\n\n');
     }
-    function downloadTextFile(name, content, type) {
-      const blob = new Blob([content], { type: type || 'text/plain;charset=utf-8' });
+    async function downloadTextFile(name, content, type) {
+      const mime = type || 'text/plain;charset=utf-8';
+      try {
+        const file = new File([content], name, { type: mime });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          showToast('Save to Files wala option choose karo.');
+          await navigator.share({ files: [file], title: name });
+          showToast('File save / share ho gayi.');
+          return;
+        }
+      } catch (e) {
+        if (e && e.name === 'AbortError') {
+          showToast('Save cancel ho gaya.');
+          return;
+        }
+      }
+      const blob = new Blob([content], { type: mime });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
-      link.href = url; link.download = name; link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      link.href = url;
+      link.download = name;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
     }
     function exportChat(kind) {
       const text = chatAsText();
@@ -1703,7 +1722,7 @@
         if (copyButton) copyButton.onclick = () => copyText(codeText, copyButton);
         if (downloadButton) downloadButton.onclick = () => {
           downloadTextFile('free-ai-code.' + codeExtension(language), codeText, 'text/plain;charset=utf-8');
-          showToast('Code file download ho gayi.');
+          showToast('Save wala option khul raha hai.');
         };
       });
     }
@@ -1929,26 +1948,83 @@
       previewImg.src = '';
       previewImg.style.display = 'block';
     }
-    function startVoiceInput(btn) {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) {
-        showToast('Is browser me mic nahi chalega. Keyboard wala mic use karo.');
-        userInput.focus();
+    let voiceRecognition = null;
+    let voiceListening = false;
+    async function startVoiceInput(btn) {
+      if (voiceListening && voiceRecognition) {
+        try { voiceRecognition.stop(); } catch (e) {}
         return;
       }
-      const recognition = new SR();
-      recognition.lang = getSettings().voiceLanguage || 'hi-IN';
-      recognition.interimResults = false;
-      recognition.maxAlternatives = 1;
-      recognition.onstart = () => { if (btn) btn.classList.add('active'); showToast('Boliye, sun raha hu...'); };
-      recognition.onresult = event => {
-        userInput.value = event.results[0][0].transcript;
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
         userInput.focus();
+        showToast('Keyboard wala mic dabakar bolo, likh jayega.');
+        return;
+      }
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          stream.getTracks().forEach(track => track.stop());
+        } catch (e) {
+          userInput.focus();
+          showToast('Mic permission nahi mili. Keyboard wala mic dabakar bolo.');
+          return;
+        }
+      }
+      const recognition = new SR();
+      voiceRecognition = recognition;
+      recognition.lang = getSettings().voiceLanguage || 'hi-IN';
+      recognition.interimResults = true;
+      recognition.continuous = false;
+      recognition.maxAlternatives = 1;
+      const baseText = userInput.value.trim() ? userInput.value.trim() + ' ' : '';
+      let gotResult = false;
+      recognition.onstart = () => {
+        voiceListening = true;
+        if (btn) btn.classList.add('active');
+        showToast('Boliye, sun raha hu...');
       };
-      recognition.onerror = () => showToast('Mic se awaaz nahi mili, phir try karo.');
-      recognition.onend = () => { if (btn) btn.classList.remove('active'); };
+      recognition.onresult = event => {
+        let spokenText = '';
+        for (let i = 0; i < event.results.length; i++) {
+          spokenText += event.results[i][0].transcript;
+        }
+        if (spokenText.trim()) {
+          gotResult = true;
+          userInput.value = baseText + spokenText.trim();
+          userInput.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+      };
+      recognition.onerror = event => {
+        const error = event && event.error ? event.error : '';
+        if (error === 'not-allowed' || error === 'service-not-allowed') {
+          userInput.focus();
+          showToast('Mic permission band hai. Keyboard wala mic dabakar bolo.');
+        } else if (error === 'no-speech') {
+          showToast('Awaaz nahi mili. Mic ke paas bolkar phir try karo.');
+        } else if (error === 'audio-capture') {
+          userInput.focus();
+          showToast('Mic nahi mila. Keyboard wala mic dabakar bolo.');
+        } else if (error === 'network') {
+          showToast('Internet ki wajah se mic nahi chala. Phir try karo.');
+        } else {
+          showToast('Mic se likh nahi paya. Keyboard wala mic dabakar bolo.');
+          userInput.focus();
+        }
+      };
+      recognition.onend = () => {
+        voiceListening = false;
+        voiceRecognition = null;
+        if (btn) btn.classList.remove('active');
+        if (gotResult) userInput.focus();
+      };
       try { recognition.start(); }
-      catch (e) { showToast('Mic start nahi hua, phir try karo.'); }
+      catch (e) {
+        voiceListening = false;
+        voiceRecognition = null;
+        userInput.focus();
+        showToast('Mic start nahi hua. Keyboard wala mic dabakar bolo.');
+      }
     }
     function setBusy(busy) {
       if (!sendBtn) return;
