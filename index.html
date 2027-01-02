@@ -629,7 +629,7 @@
   
     /* Muse jaisi recording line: kaali patti, timer, bindu tarang, stop, neela teer */
     .rec-only { display: none !important; }
-    .input-box.recording { background: #1c1c1e !important; border-color: #1c1c1e; }
+    .input-box.recording { background: #111113 !important; border-color: #111113; }
     .input-box.recording #plusBtn,
     .input-box.recording #userInput,
     .input-box.recording #micBtn { display: none !important; }
@@ -828,7 +828,7 @@
         </button>
       </div>
 
-      <div class="rec-transcript" id="recTranscript">Bolo... stop dabane par likha aayega</div>
+      <div class="rec-transcript" id="recTranscript"></div>
       <div class="input-box" id="inputBox">
         <!-- Hidden File Input for Gallery / Images -->
         <input type="file" id="imageInput" accept="image/*,.txt,.md,.csv,.json,.log" style="display: none;" onchange="handleImageSelect(event)" />
@@ -2072,7 +2072,7 @@
       userInput.value = micJoin(micBase, micPart);
       userInput.dispatchEvent(new Event('input', { bubbles: true }));
       const transcript = document.getElementById('recTranscript');
-      if (transcript) transcript.textContent = userInput.value || 'Bolo... stop dabane par likha aayega';
+      if (transcript) transcript.textContent = userInput.value || ''; transcript.classList.toggle('show', !!userInput.value);
     }
     function micListen() {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -2109,7 +2109,7 @@
         const d = new Uint8Array(micAnalyser.fftSize);
         micAnalyser.getByteTimeDomainData(d);
         const rms = Math.sqrt(d.reduce((sum, v) => sum + ((v - 128) / 128) ** 2, 0) / d.length);
-        return Math.min(1, rms * 6);
+        return Math.min(1, Math.pow(rms * 14, 0.75));
       }
       return Date.now() - micLastVoice < 500 ? 0.3 + Math.random() * 0.7 : 0;
     }
@@ -2121,13 +2121,13 @@
       if (c.width !== w) c.width = w;
       if (c.height !== h) c.height = h;
       const g = c.getContext('2d'), n = Math.max(8, Math.floor(w / 9));
-      if (now - micLastBar > 80) { micBars.push(micLevel()); micLastBar = now; }
+      if (now - micLastBar > 45) { const lv = micLevel(); const prev = micBars.length ? micBars[micBars.length-1] : 0; micBars.push(prev * 0.35 + lv * 0.65); micLastBar = now; }
       micBars = micBars.slice(-n);
       g.clearRect(0, 0, w, h);
       g.fillStyle = '#f2f2f2';
       for (let i = 0; i < n; i++) {
         const v = micBars[i - (n - micBars.length)] || 0;
-        const bh = Math.max(4, v * h);
+        const bh = Math.max(4, (0.12 + v * 0.88) * h);
         g.beginPath();
         if (g.roundRect) g.roundRect(i * 9, (h - bh) / 2, 4, bh, 2);
         else g.rect(i * 9, (h - bh) / 2, 4, bh);
@@ -2252,7 +2252,7 @@
       const box = document.getElementById('inputBox');
       if (box) box.classList.add('recording');
       const transcript = document.getElementById('recTranscript');
-      if (transcript) { transcript.textContent = 'Bolo... stop dabane par likha aayega'; transcript.classList.add('show'); }
+      if (transcript) { transcript.textContent = ''; transcript.classList.remove('show'); }
       if (btn) btn.classList.add('active');
       micStartTime = Date.now();
       const timerEl = document.getElementById('recTimer');
