@@ -2203,11 +2203,12 @@
       sendMessage(true);
     }
     async function micTranscribe(blob) {
+      const liveFallback = micJoin(micSessionFinal, micPart);
       const transcript = document.getElementById('recTranscript');
       const box = document.getElementById('inputBox');
       micSending = true;
       if (box) box.classList.add('recording');
-      if (transcript) { transcript.textContent = 'Likha ja raha hai...'; transcript.classList.add('show'); }
+      if (transcript) { transcript.textContent = liveFallback || 'Likha ja raha hai...'; transcript.classList.add('show'); }
       try {
         const dataUrl = await new Promise((resolve, reject) => {
           const reader = new FileReader();
@@ -2229,12 +2230,12 @@
         }
         const data = await res.json().catch(() => ({}));
         if (!res.ok || !data.text) throw new Error(data.error || 'stt');
-        micPart = data.text.trim();
-        micBase = micJoin(micBase, micPart);
-        micPart = '';
+        micBase = micJoin(micBase, data.text.trim());
+        micSessionFinal = ''; micPart = '';
         micShowText();
       } catch (err) {
-        showToast('Mic se likh nahi paya: ' + (err.message || 'dobara bolo'));
+        if (liveFallback) { micBase = micJoin(micBase, liveFallback); micSessionFinal = ''; micPart = ''; micShowText(); }
+        else showToast('Mic se likh nahi paya: ' + (err.message || 'dobara bolo'));
       } finally {
         micSending = false;
         if (box) box.classList.remove('recording');
