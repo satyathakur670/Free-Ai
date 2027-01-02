@@ -2089,11 +2089,9 @@
         micShowText();
       };
       r.onerror = e => {
-        if (r !== micRec || e.error === 'no-speech' || e.error === 'aborted') return;
-        showToast(e.error === 'not-allowed' || e.error === 'service-not-allowed'
-          ? 'Mic permission band hai. Keyboard wala mic dabakar bolo.'
-          : 'Mic se likh nahi paya. Keyboard wala mic dabakar bolo.');
-        micFinish();
+        /* Live preview ruk jaye to bhi recording chalti rahegi,
+           stop par server pakka likh dega. Koi toast nahi. */
+        return;
       };
       r.onend = () => {
         if (r !== micRec) return;
@@ -2186,7 +2184,6 @@
       if (micSending) return;
       if (micRecording) {
         await stopVoice();
-        showToast('Likha aa gaya, check karke bhejo.');
         userInput.focus();
         return;
       }
@@ -2301,6 +2298,7 @@
         micTranscribe(blob);
       };
       micRecorder.start();
+      try { micListen(); } catch (err) {}
     }
     function setBusy(busy) {
       if (!sendBtn) return;
