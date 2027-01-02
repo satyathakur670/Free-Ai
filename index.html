@@ -1021,7 +1021,7 @@
       };
       recognition.onerror = () => showToast('Mic se awaaz nahi mili, phir try karo.');
       recognition.onend = () => {
-        if (btn) btn.classList.remove('active'); showListening(false);
+        showListening(false);
       };
       try {
         recognition.start();
@@ -1985,9 +1985,20 @@
       previewImg.style.display = 'block';
     }
     let voiceRecognition = null;
+    let listeningShownAt = 0;
     function showListening(show) {
       const bar = document.getElementById('listeningBar');
-      if (bar) bar.classList.toggle('show', !!show);
+      if (show) {
+        listeningShownAt = Date.now();
+        if (bar) bar.classList.add('show');
+        return;
+      }
+      const wait = Math.max(0, 3000 - (Date.now() - listeningShownAt));
+      setTimeout(() => {
+        if (bar) bar.classList.remove('show');
+        const mic = document.getElementById('micBtn');
+        if (mic && !voiceListening) mic.classList.remove('active');
+      }, wait);
     }
     let voiceListening = false;
     function startVoiceInput(btn) {
@@ -2049,7 +2060,7 @@
       recognition.onend = () => {
         voiceListening = false;
         voiceRecognition = null;
-        if (btn) btn.classList.remove('active'); showListening(false);
+        showListening(false);
         if (gotResult) userInput.focus();
       };
       try { recognition.start(); }
