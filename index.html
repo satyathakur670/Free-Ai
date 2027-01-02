@@ -668,6 +668,13 @@
     .input-box.recording { border-radius: 0 0 26px 26px; padding: 8px 10px 12px; }
     .rec-dots span:nth-child(-n+10) { width: 6px; height: 18px; }
     .rec-dots span:nth-child(n+11) { width: 5px; height: 5px; opacity: .7; }
+  
+    /* Smooth premium recording card */
+    .input-box { transition: background .35s ease, border-radius .35s ease, box-shadow .35s ease; }
+    .input-box.recording { box-shadow: 0 12px 34px rgba(0,0,0,.28); }
+    .rec-transcript { transition: opacity .3s ease, transform .3s ease; animation: recSlide .35s ease; }
+    @keyframes recSlide { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .rec-dots span { transition: transform .18s ease, opacity .18s ease; }
   </style>
 </head>
 <body>
@@ -2103,95 +2110,82 @@
     }
     let voiceListening = false;
     let wantListening = false;
+    let micSession = 0;
     function startVoiceInput(btn) {
-      if (voiceListening || voiceRecognition || wantListening) {
-        // Purana mic atka ho to poora saaf karke naya chalu karo,
-        // taaki dusri-teesri baar bhi mic bole.
-        wantListening = false;
-        if (voiceRecognition) { try { voiceRecognition.abort(); } catch (e) {} }
-        voiceListening = false;
-        voiceRecognition = null;
-        showListening(false);
-        setTimeout(() => startVoiceInput(btn), 500);
-        return;
-      }
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) {
         userInput.focus();
         showToast('Keyboard wala mic dabakar bolo, likh jayega.');
         return;
       }
-      // iPhone par mic seedha button dabane par hi chalu karna padta hai,
-      // isliye pehle alag se permission maangne wala step hata diya hai.
+      // Purana session poora band karke naya session, taaki har baar smooth chale
+      micSession++;
+      const session = micSession;
+      wantListening = true;
+      if (voiceRecognition) { try { voiceRecognition.abort(); } catch (e) {} }
+      voiceRecognition = null;
+      voiceListening = false;
       if (btn) btn.classList.add('active');
       showListening(true);
-      const recognition = new SR();
-      voiceRecognition = recognition;
-      recognition.lang = getSettings().voiceLanguage || 'hi-IN';
-      recognition.interimResults = true;
-      recognition.continuous = true;
-      wantListening = true;
-      recognition.maxAlternatives = 1;
-      const baseText = userInput.value.trim() ? userInput.value.trim() + ' ' : '';
-      let gotResult = false;
-      recognition.onstart = () => {
-        voiceListening = true;
-        if (btn) btn.classList.add('active');
-        showToast('Boliye, sun raha hu...');
-      };
-      recognition.onresult = event => {
-        let spokenText = '';
-        for (let i = 0; i < event.results.length; i++) {
-          spokenText += event.results[i][0].transcript;
+      let restarts = 0;
+      let lastError = '';
+      function launch() {
+        if (!wantListening || session !== micSession) return;
+        const recognition = new SR();
+        voiceRecognition = recognition;
+        recognition.lang = getSettings().voiceLanguage || 'hi-IN';
+        recognition.interimResults = true;
+        recognition.continuous = false;
+        recognition.maxAlternatives = 1;
+        const baseText = userInput.value.trim() ? userInput.value.trim() + ' ' : '';
+        let gotResult = false;
+        recognition.onstart = () => { voiceListening = true; };
+        recognition.onresult = event => {
+          let spokenText = '';
+          for (let i = 0; i < event.results.length; i++) {
+            spokenText += event.results[i][0].transcript;
+          }
+          if (spokenText.trim()) {
+            gotResult = true;
+            restarts = 0;
+            userInput.value = baseText + spokenText.trim();
+            userInput.dispatchEvent(new Event('input', { bubbles: true }));
+            const transcript = document.getElementById('recTranscript');
+            if (transcript) transcript.textContent = userInput.value;
+          }
+        };
+        recognition.onerror = event => {
+          lastError = event && event.error ? event.error : '';
+          if (lastError === 'not-allowed' || lastError === 'service-not-allowed' || lastError === 'audio-capture') {
+            wantListening = false;
+          }
+        };
+        recognition.onend = () => {
+          voiceListening = false;
+          if (voiceRecognition === recognition) voiceRecognition = null;
+          if (wantListening && session === micSession && restarts < 40) {
+            restarts++;
+            setTimeout(launch, 650);
+            return;
+          }
+          wantListening = false;
+          showListening(false);
+          if (lastError === 'not-allowed' || lastError === 'service-not-allowed') {
+            userInput.focus();
+            showToast('Mic permission band hai. Keyboard wala mic dabakar bolo.');
+          } else if (!gotResult && !userInput.value.trim()) {
+            showToast('Awaaz nahi mili. Mic ke paas bolkar phir try karo.');
+          }
+        };
+        try { recognition.start(); }
+        catch (e) {
+          if (wantListening && session === micSession && restarts < 40) {
+            restarts++;
+            setTimeout(launch, 800);
+          }
         }
-        if (spokenText.trim()) {
-          gotResult = true;
-          userInput.value = baseText + spokenText.trim();
-          userInput.dispatchEvent(new Event('input', { bubbles: true }));
-          const transcript = document.getElementById('recTranscript');
-          if (transcript) transcript.textContent = userInput.value;
-        }
-      };
-      recognition.onerror = event => {
-        voiceListening = false;
-        voiceRecognition = null;
-        showListening(false);
-        const error = event && event.error ? event.error : '';
-        if (error === 'not-allowed' || error === 'service-not-allowed' || error === 'audio-capture') wantListening = false;
-        if (error === 'not-allowed' || error === 'service-not-allowed') {
-          userInput.focus();
-          showToast('Mic permission band hai. Keyboard wala mic dabakar bolo.');
-        } else if (error === 'no-speech') {
-          showToast('Awaaz nahi mili. Mic ke paas bolkar phir try karo.');
-        } else if (error === 'audio-capture') {
-          userInput.focus();
-          showToast('Mic nahi mila. Keyboard wala mic dabakar bolo.');
-        } else if (error === 'network') {
-          showToast('Internet ki wajah se mic nahi chala. Phir try karo.');
-        } else {
-          showToast('Mic se likh nahi paya. Keyboard wala mic dabakar bolo.');
-          userInput.focus();
-        }
-      };
-      recognition.onend = () => {
-        if (wantListening) {
-          voiceListening = true;
-          setTimeout(() => { try { recognition.start(); } catch (e) { wantListening = false; voiceListening = false; voiceRecognition = null; showListening(false); } }, 300);
-          return;
-        }
-        voiceListening = false;
-        voiceRecognition = null;
-        showListening(false);
-        if (gotResult) userInput.focus();
-      };
-      try { recognition.start(); }
-      catch (e) {
-        voiceListening = false;
-        voiceRecognition = null;
-        showListening(false);
-        userInput.focus();
-        showToast('Mic start nahi hua. Keyboard wala mic dabakar bolo.');
       }
+      setTimeout(launch, 350);
     }
     function setBusy(busy) {
       if (!sendBtn) return;
