@@ -828,7 +828,7 @@
         </button>
       </div>
 
-      <div class="rec-transcript" id="recTranscript">Bolo... likha yahan dikhega</div>
+      <div class="rec-transcript" id="recTranscript">Bolo... stop dabane par likha aayega</div>
       <div class="input-box" id="inputBox">
         <!-- Hidden File Input for Gallery / Images -->
         <input type="file" id="imageInput" accept="image/*,.txt,.md,.csv,.json,.log" style="display: none;" onchange="handleImageSelect(event)" />
@@ -2072,7 +2072,7 @@
       userInput.value = micJoin(micBase, micPart);
       userInput.dispatchEvent(new Event('input', { bubbles: true }));
       const transcript = document.getElementById('recTranscript');
-      if (transcript) transcript.textContent = userInput.value || 'Bolo... likha yahan dikhega';
+      if (transcript) transcript.textContent = userInput.value || 'Bolo... stop dabane par likha aayega';
     }
     function micListen() {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -2139,9 +2139,9 @@
       micRecording = false;
       clearInterval(micTimer);
       cancelAnimationFrame(micFrame);
-      if (micStream) micStream.getTracks().forEach(t => t.stop());
-      if (micAudioCtx) { try { micAudioCtx.close(); } catch (e) {} }
-      micStream = micAudioCtx = micAnalyser = null;
+      /* iPhone Safari: mic ek baar lekar wahi rakho, har baar band karke dobara
+         maangne se dusri baar awaaz nahi aati. Band samay sirf chup karo. */
+      if (micStream) micStream.getAudioTracks().forEach(t => { t.enabled = false; });
       const box = document.getElementById('inputBox');
       if (box) box.classList.remove('recording');
       const transcript = document.getElementById('recTranscript');
@@ -2226,7 +2226,8 @@
       }
     }
     async function startVoiceInput(btn) {
-      if (micRecording || micSending) return;
+      if (micRecording) return;
+      micSending = false; micCancelled = false; micRecorder = null; micChunks = [];
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
         userInput.focus();
         showToast('Keyboard wala mic dabakar bolo, likh jayega.');
@@ -2234,7 +2235,12 @@
       }
       let stream;
       try {
-        stream = await navigator.mediaDevices.getUserMedia({ audio: { noiseSuppression: true, echoCancellation: true, autoGainControl: true } });
+        if (micStream && micStream.getAudioTracks().some(t => t.readyState === 'live')) {
+          stream = micStream;
+          stream.getAudioTracks().forEach(t => { t.enabled = true; });
+        } else {
+          stream = await navigator.mediaDevices.getUserMedia({ audio: { noiseSuppression: true, echoCancellation: true, autoGainControl: true } });
+        }
       } catch (err) {
         userInput.focus();
         showToast('Mic permission band hai. Keyboard wala mic dabakar bolo.');
@@ -2246,7 +2252,7 @@
       const box = document.getElementById('inputBox');
       if (box) box.classList.add('recording');
       const transcript = document.getElementById('recTranscript');
-      if (transcript) { transcript.textContent = 'Bolo... likha yahan dikhega'; transcript.classList.add('show'); }
+      if (transcript) { transcript.textContent = 'Bolo... stop dabane par likha aayega'; transcript.classList.add('show'); }
       if (btn) btn.classList.add('active');
       micStartTime = Date.now();
       const timerEl = document.getElementById('recTimer');
@@ -2259,10 +2265,11 @@
       micBars = [];
       micStream = stream;
       try {
-        micAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        micAnalyser = micAudioCtx.createAnalyser();
+        if (!micAudioCtx || micAudioCtx.state === 'closed') micAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (micAudioCtx.state === 'suspended') micAudioCtx.resume();
+        if (!micAnalyser) micAnalyser = micAudioCtx.createAnalyser();
         micAnalyser.fftSize = 512;
-        micAudioCtx.createMediaStreamSource(stream).connect(micAnalyser);
+        if (!window.__micSrcConnected) { micAudioCtx.createMediaStreamSource(stream).connect(micAnalyser); window.__micSrcConnected = true; }
       } catch (err) { /* tarang ke bina bhi recording chalegi */ }
       micDraw();
       micChunks = [];
@@ -2287,23 +2294,6 @@
         micTranscribe(blob);
       };
       micRecorder.start();
-      try {
-        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (SR) {
-          const live = new SR();
-          window.__micLive = live;
-          live.lang = 'hi-IN'; live.interimResults = true; live.continuous = true;
-          live.onresult = e => {
-            let txt = '';
-            for (let i = 0; i < e.results.length; i++) txt += e.results[i][0].transcript;
-            const tt = document.getElementById('recTranscript');
-            if (tt && txt.trim()) tt.textContent = txt.trim();
-          };
-          live.onerror = () => {};
-          live.onend = () => {};
-          live.start();
-        }
-      } catch (err) { /* live likha na aaye to stop par server likhega */ }
     }
     function setBusy(busy) {
       if (!sendBtn) return;
