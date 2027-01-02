@@ -2229,7 +2229,7 @@
       }
       let stream;
       try {
-        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream = await navigator.mediaDevices.getUserMedia({ audio: { noiseSuppression: true, echoCancellation: true, autoGainControl: true } });
       } catch (err) {
         userInput.focus();
         showToast('Mic permission band hai. Keyboard wala mic dabakar bolo.');
@@ -2241,7 +2241,7 @@
       const box = document.getElementById('inputBox');
       if (box) box.classList.add('recording');
       const transcript = document.getElementById('recTranscript');
-      if (transcript) { transcript.textContent = 'Bolo... stop dabane par likha aayega'; transcript.classList.add('show'); }
+      if (transcript) { transcript.textContent = 'Bolo... likha yahan dikhega'; transcript.classList.add('show'); }
       if (btn) btn.classList.add('active');
       micStartTime = Date.now();
       const timerEl = document.getElementById('recTimer');
@@ -2270,6 +2270,7 @@
       }
       micRecorder.ondataavailable = e => { if (e.data && e.data.size) micChunks.push(e.data); };
       micRecorder.onstop = () => {
+        try { if (window.__micLive) { window.__micLive.onresult = null; window.__micLive.abort(); window.__micLive = null; } } catch (err) {}
         const type = micRecorder.mimeType || 'audio/mp4';
         const blob = new Blob(micChunks, { type });
         micRecorder = null; micChunks = [];
@@ -2281,6 +2282,23 @@
         micTranscribe(blob);
       };
       micRecorder.start();
+      try {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (SR) {
+          const live = new SR();
+          window.__micLive = live;
+          live.lang = 'hi-IN'; live.interimResults = true; live.continuous = true;
+          live.onresult = e => {
+            let txt = '';
+            for (let i = 0; i < e.results.length; i++) txt += e.results[i][0].transcript;
+            const tt = document.getElementById('micTranscriptText');
+            if (tt && txt.trim()) tt.textContent = txt.trim();
+          };
+          live.onerror = () => {};
+          live.onend = () => {};
+          live.start();
+        }
+      } catch (err) { /* live likha na aaye to stop par server likhega */ }
     }
     function setBusy(busy) {
       if (!sendBtn) return;
