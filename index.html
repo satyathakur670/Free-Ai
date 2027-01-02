@@ -2150,6 +2150,8 @@
     }
     function micRelease() {
       micRecording = false;
+      const liveRec = micRec; micRec = null;
+      if (liveRec) { liveRec.onresult = liveRec.onerror = liveRec.onend = null; try { liveRec.abort(); } catch (e) {} }
       clearInterval(micTimer);
       cancelAnimationFrame(micFrame);
       /* iPhone Safari: mic ek baar lekar wahi rakho, har baar band karke dobara
@@ -2365,6 +2367,8 @@
       const imgUrl = selectedImageDataUrl;
       const textContext = selectedTextContext;
       if (!text && !imgUrl && !textContext) return;
+      const recBox = document.getElementById('recTranscript');
+      if (recBox) { recBox.textContent = ''; recBox.classList.remove('show'); }
 
       welcomeScreen.style.display = 'none';
       chatMessages.style.display = 'flex';
