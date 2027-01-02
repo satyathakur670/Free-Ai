@@ -2203,7 +2203,7 @@
         const res = await fetch('/api/stt', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ audio: dataUrl })
+          body: JSON.stringify({ audio: dataUrl, mime: blob.type || '' })
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok || !data.text) throw new Error(data.error || 'stt');
