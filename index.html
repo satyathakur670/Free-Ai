@@ -2184,9 +2184,13 @@
     }
     async function sendFromMic() {
       if (micSending) return;
-      await stopVoice();
-      showToast('Likha aa gaya, check karke bhejo.');
-      userInput.focus();
+      if (micRecording) {
+        await stopVoice();
+        showToast('Likha aa gaya, check karke bhejo.');
+        userInput.focus();
+        return;
+      }
+      sendMessage(true);
     }
     async function micTranscribe(blob) {
       const transcript = document.getElementById('recTranscript');
