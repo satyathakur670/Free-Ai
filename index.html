@@ -2185,7 +2185,8 @@
     async function sendFromMic() {
       if (micSending) return;
       await stopVoice();
-      sendMessage(true);
+      showToast('Likha aa gaya, check karke bhejo.');
+      userInput.focus();
     }
     async function micTranscribe(blob) {
       const transcript = document.getElementById('recTranscript');
@@ -2291,7 +2292,7 @@
           live.onresult = e => {
             let txt = '';
             for (let i = 0; i < e.results.length; i++) txt += e.results[i][0].transcript;
-            const tt = document.getElementById('micTranscriptText');
+            const tt = document.getElementById('recTranscript');
             if (tt && txt.trim()) tt.textContent = txt.trim();
           };
           live.onerror = () => {};
