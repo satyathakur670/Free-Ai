@@ -2137,7 +2137,7 @@
       if (now - micLastBar > 45) { const lv = micLevel(); const prev = micBars.length ? micBars[micBars.length-1] : 0; micBars.push(prev * 0.35 + lv * 0.65); micLastBar = now; }
       micBars = micBars.slice(-n);
       g.clearRect(0, 0, w, h);
-      g.fillStyle = '#f2f2f2';
+      g.fillStyle = '#27272a';
       for (let i = 0; i < n; i++) {
         const v = micBars[i - (n - micBars.length)] || 0;
         const bh = Math.max(4, (0.12 + v * 0.88) * h);
@@ -2156,7 +2156,7 @@
          maangne se dusri baar awaaz nahi aati. Band samay sirf chup karo. */
       if (micStream) micStream.getAudioTracks().forEach(t => { t.enabled = false; });
       const box = document.getElementById('inputBox');
-      if (box) box.classList.remove('recording');
+      if (box) { box.classList.remove('recording'); box.style.minHeight = ''; }
       const transcript = document.getElementById('recTranscript');
       if (transcript) transcript.classList.remove('show');
       const mic = document.getElementById('micBtn');
@@ -2240,7 +2240,7 @@
         else showToast('Mic se likh nahi paya: ' + (err.message || 'dobara bolo'));
       } finally {
         micSending = false;
-        if (box) box.classList.remove('recording');
+        if (box) { box.classList.remove('recording'); box.style.minHeight = ''; }
         if (transcript) transcript.classList.remove('show');
         if (micDone) micDone();
       }
@@ -2282,6 +2282,7 @@
       micTimer = setInterval(() => {
         const sec = Math.floor((Date.now() - micStartTime) / 1000);
         if (timerEl) timerEl.textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+        if (box) box.style.minHeight = Math.min(64 + sec * 4, 124) + 'px';
       }, 500);
       micBars = [];
       micStream = stream;
