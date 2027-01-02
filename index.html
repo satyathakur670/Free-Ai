@@ -2212,7 +2212,7 @@
         micPart = '';
         micShowText();
       } catch (err) {
-        showToast('Mic se likh nahi paya. Dobara bolo.');
+        showToast('Mic se likh nahi paya: ' + (err.message || 'dobara bolo'));
       } finally {
         micSending = false;
         if (box) box.classList.remove('recording');
