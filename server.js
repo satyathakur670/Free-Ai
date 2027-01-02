@@ -12,22 +12,18 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 app.use(express.json({ limit: "12mb" }));
 app.set("trust proxy", 1);
 app.use(express.static(__dirname));
+
 // Rate limit: ek IP se 1 minute me 20 se zyada sawal nahi
 const hits = new Map();
-app.use("/api/chat", (req, res, next) => {
+app.use(["/api/chat", "/api/stt"], (req, res, next) => {
   const ip = req.ip || req.socket?.remoteAddress || "unknown";
   const now = Date.now();
   const list = (hits.get(ip) || []).filter((t) => now - t < 60000);
-
   if (list.length >= 20) {
-    return res
-      .status(429)
-      .json({ error: "Bahut zyada sawal ho gaye, 1 minute ruk kar phir try karo." });
+    return res.status(429).json({ error: "Bahut zyada sawal ho gaye, 1 minute ruk kar phir try karo." });
   }
-
   list.push(now);
   hits.set(ip, list);
-
   if (hits.size > 5000) {
     for (const [k, v] of hits.entries()) {
       const fresh = v.filter((t) => now - t < 60000);
@@ -35,7 +31,6 @@ app.use("/api/chat", (req, res, next) => {
       else hits.delete(k);
     }
   }
-
   next();
 });
 
@@ -44,10 +39,7 @@ app.get("/", (_req, res) => {
 });
 
 app.get("/api/health", (_req, res) => {
-  res.json({
-    ok: true,
-    configured: Boolean(process.env.GEMINI_API_KEY)
-  });
+  res.json({ ok: true, configured: Boolean(process.env.GEMINI_API_KEY) });
 });
 
 const MODELS = (
@@ -59,8 +51,8 @@ const MODELS = (
   .map(s => s.trim())
   .filter(Boolean);
 
-function parseDataUrl(url) {
-  const m = typeof url === "string" && url.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+function parseDataUrl(url, kind = "image") {
+  const m = typeof url === "string" && url.match(new RegExp(`^data:(${kind}\\/[a-zA-Z0-9.+-]+)(?:;codecs=[^;,]+)?;base64,(.+)$`));
   if (!m) return null;
   return { mimeType: m[1], data: m[2] };
 }
@@ -71,7 +63,6 @@ function toGeminiParts(content) {
     return t ? [{ text: t.slice(0, 3000) }] : [];
   }
   if (!Array.isArray(content)) return [];
-
   const parts = [];
   for (const p of content) {
     if (!p) continue;
@@ -81,9 +72,7 @@ function toGeminiParts(content) {
       parts.push({ text: p.text.slice(0, 3000) });
     } else if (p.type === "image_url" && p.image_url?.url) {
       const parsed = parseDataUrl(p.image_url.url);
-      if (parsed) {
-        parts.push({ inlineData: { mimeType: parsed.mimeType, data: parsed.data } });
-      }
+      if (parsed) parts.push({ inlineData: { mimeType: parsed.mimeType, data: parsed.data } });
     }
   }
   return parts;
@@ -94,125 +83,121 @@ async function callGemini(model, key, safeMessages) {
     `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
     {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-goog-api-key": key
-      },
+      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
       signal: AbortSignal.timeout(30000),
       body: JSON.stringify({
         systemInstruction: {
-          parts: [{
-            text: "तुम FREE AI हो। आसान, सही और मददगार जवाब दो। यूजर Hindi में लिखे तो Hindi में और Roman Hindi में लिखे तो Roman Hindi में जवाब दो। जवाब संक्षिप्त और साफ रखो।"
-          }]
+          parts: [{ text: "तुम FREE AI हो। आसान, सही और मददगार जवाब दो। यूजर Hindi में लिखे तो Hindi में और Roman Hindi में लिखे तो Roman Hindi में जवाब दो। जवाब संक्षिप्त और साफ रखो।" }]
         },
         contents: safeMessages,
-        generationConfig: {
-          maxOutputTokens: 512,
-          thinkingConfig: { thinkingLevel: "MINIMAL" }
-        }
+        generationConfig: { maxOutputTokens: 512, thinkingConfig: { thinkingLevel: "MINIMAL" } }
       })
     }
   );
-
   const data = await response.json().catch(() => ({}));
-  const reply = data?.candidates?.[0]?.content?.parts
-    ?.map(p => p.text || "")
-    .join("")
-    .trim();
-
+  const reply = data?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("").trim();
   return { ok: response.ok, status: response.status, data, reply };
 }
 
 app.post("/api/chat", async (req, res) => {
   try {
     const key = process.env.GEMINI_API_KEY;
-    if (!key) {
-      return res.status(503).json({ error: "Gemini API Key सेट नहीं है।" });
-    }
-
+    if (!key) return res.status(503).json({ error: "Gemini API Key सेट नहीं है।" });
     const { messages = [] } = req.body || {};
     if (!Array.isArray(messages) || !messages.length) {
       return res.status(400).json({ error: "अपना सवाल लिखें।" });
     }
-
     const safeMessages = messages
       .slice(-8)
       .filter(m => m && ["user", "assistant"].includes(m.role))
-      .map(m => ({
-        role: m.role === "assistant" ? "model" : "user",
-        parts: toGeminiParts(m.content)
-      }))
+      .map(m => ({ role: m.role === "assistant" ? "model" : "user", parts: toGeminiParts(m.content) }))
       .filter(m => m.parts.length > 0);
-
-    if (!safeMessages.length) {
-      return res.status(400).json({ error: "सवाल खाली है।" });
-    }
-
+    if (!safeMessages.length) return res.status(400).json({ error: "सवाल खाली है।" });
     let lastStatus = 502;
     let lastError = "AI सेवा में समस्या है। थोड़ी देर बाद कोशिश करें।";
-
     for (const model of MODELS) {
       try {
         const result = await callGemini(model, key, safeMessages);
         if (result.ok && result.reply) {
-          return res.json({
-            reply: result.reply,
-            message: result.reply,
-            content: result.reply,
-            text: result.reply,
-            model
-          });
+          return res.json({ reply: result.reply, message: result.reply, content: result.reply, text: result.reply, model });
         }
-
         lastStatus = result.status || 502;
         console.warn(`Model ${model} failed:`, result.status, result.data?.error?.message);
-
-        // Auth या bad-request पर बाकी models try करने का फ़ायदा नहीं
         if (result.status === 400 || result.status === 401 || result.status === 403) {
-          lastError = result.status === 400
-            ? "अनुरोध सही नहीं है।"
-            : "API Key में समस्या है।";
+          lastError = result.status === 400 ? "अनुरोध सही नहीं है।" : "API Key में समस्या है।";
           break;
         }
       } catch (err) {
         console.warn(`Model ${model} error:`, err?.name || err);
         lastStatus = err?.name === "TimeoutError" ? 504 : 502;
-        lastError = err?.name === "TimeoutError"
-          ? "AI जवाब देने में ज्यादा समय ले रहा है।"
-          : "AI सेवा में समस्या है। थोड़ी देर बाद कोशिश करें।";
+        lastError = err?.name === "TimeoutError" ? "AI जवाब देने में ज्यादा समय ले रहा है।" : "AI सेवा में समस्या है। थोड़ी देर बाद कोशिश करें।";
       }
     }
-
-    return res.status(lastStatus === 400 || lastStatus === 401 || lastStatus === 403 ? lastStatus : 502)
-      .json({ error: lastError });
+    return res.status(lastStatus === 400 || lastStatus === 401 || lastStatus === 403 ? lastStatus : 502).json({ error: lastError });
   } catch (err) {
     console.error("Server error:", err);
     return res.status(500).json({ error: "कुछ गड़बड़ हो गई। दोबारा कोशिश करें।" });
   }
 });
+
+// Mic: awaaz record hokar yahan aati hai, Gemini use likh kar deta hai
+app.post("/api/stt", async (req, res) => {
+  try {
+    const key = process.env.GEMINI_API_KEY;
+    if (!key) return res.status(503).json({ error: "Gemini API Key सेट नहीं है।" });
+    const parsed = parseDataUrl(req.body?.audio, "audio");
+    if (!parsed) return res.status(400).json({ error: "Awaaz nahi mili, dobara bolo." });
+    let lastError = "Mic se likh nahi paya, dobara bolo.";
+    for (const model of MODELS) {
+      try {
+        const response = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+            signal: AbortSignal.timeout(60000),
+            body: JSON.stringify({
+              contents: [{
+                role: "user",
+                parts: [
+                  { inlineData: { mimeType: parsed.mimeType, data: parsed.data } },
+                  { text: "Is awaaz ko bilkul waisa hi likho jaisa bola gaya hai. Hindi bola hai to Hindi me likho. Sirf bola hua likho, kuch aur mat jodo, koi samjhaya hua jawab mat do." }
+                ]
+              }],
+              generationConfig: { maxOutputTokens: 1024, thinkingConfig: { thinkingLevel: "MINIMAL" } }
+            })
+          }
+        );
+        const data = await response.json().catch(() => ({}));
+        const text = data?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("").trim();
+        if (response.ok && text) return res.json({ text, model });
+        console.warn(`STT model ${model} failed:`, response.status, data?.error?.message);
+        if (response.status === 400 || response.status === 401 || response.status === 403) break;
+      } catch (err) {
+        console.warn(`STT model ${model} error:`, err?.name || err);
+      }
+    }
+    return res.status(502).json({ error: lastError });
+  } catch (err) {
+    console.error("STT error:", err);
+    return res.status(500).json({ error: "Mic se likh nahi paya, dobara bolo." });
+  }
+});
+
 const IMAGE_MODEL = process.env.GEMINI_IMAGE_MODEL || "gemini-2.5-flash-image";
 
 app.post("/api/edit-image", async (req, res) => {
   try {
     const key = process.env.GEMINI_API_KEY;
-    if (!key) {
-      return res.status(503).json({ error: "Gemini API Key is not configured." });
-    }
-
+    if (!key) return res.status(503).json({ error: "Gemini API Key is not configured." });
     const { prompt = "", imageUrl = "" } = req.body || {};
     const parsed = parseDataUrl(imageUrl);
-    if (!parsed) {
-      return res.status(400).json({ error: "Please attach a valid image to edit." });
-    }
-
+    if (!parsed) return res.status(400).json({ error: "Please attach a valid image to edit." });
     const response = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${IMAGE_MODEL}:generateContent`,
       {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": key
-        },
+        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
         signal: AbortSignal.timeout(60000),
         body: JSON.stringify({
           contents: [{
@@ -222,29 +207,19 @@ app.post("/api/edit-image", async (req, res) => {
               { text: String(prompt || "Edit this photo cleanly.").slice(0, 1500) }
             ]
           }],
-          generationConfig: {
-            responseModalities: ["TEXT", "IMAGE"]
-          }
+          generationConfig: { responseModalities: ["TEXT", "IMAGE"] }
         })
       }
     );
-
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
       console.error("Image edit API error:", response.status, data?.error?.message);
-      return res.status(502).json({
-        error: data?.error?.message || "Image editing failed. Try another model or prompt."
-      });
+      return res.status(502).json({ error: data?.error?.message || "Image editing failed. Try another model or prompt." });
     }
-
     const parts = data?.candidates?.[0]?.content?.parts || [];
     const imgPart = parts.find(p => p.inlineData?.data);
     const textPart = parts.map(p => p.text || "").join("").trim();
-
-    if (!imgPart) {
-      return res.status(502).json({ error: textPart || "No edited image returned." });
-    }
-
+    if (!imgPart) return res.status(502).json({ error: textPart || "No edited image returned." });
     return res.json({
       imageUrl: `data:${imgPart.inlineData.mimeType || "image/png"};base64,${imgPart.inlineData.data}`,
       caption: textPart || "Edited photo"
