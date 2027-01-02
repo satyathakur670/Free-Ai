@@ -2075,7 +2075,8 @@
     }
     function micListen() {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      const r = new SR();
+      if (micRec) { micRec.onresult = micRec.onerror = micRec.onend = null; try { micRec.abort(); } catch (e) {} }
+      const r = new SR(); // har baar naya
       micRec = r;
       r.lang = getSettings().voiceLanguage || 'hi-IN';
       r.interimResults = true;
@@ -2151,7 +2152,7 @@
       micRelease();
       micBase = micJoin(micBase, micPart); micPart = '';
       const r = micRec; micRec = null;
-      if (r) { try { r.abort(); } catch (e) {} }
+      if (r) { r.onresult = r.onerror = r.onend = null; try { r.abort(); } catch (e) {} }
       micShowText();
       if (micDone) micDone();
     }
