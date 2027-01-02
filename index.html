@@ -575,6 +575,40 @@
     .tok-property { color: #f6a5c0; }
     .tok-selector { color: #c58af9; }
 
+  
+    /* Mic chalu hone par hara-peela chamakta button aur chalti lining */
+    #micBtn { position: relative; transition: background .25s, color .25s; }
+    #micBtn.active {
+      background: linear-gradient(135deg, #22c55e, #eab308) !important;
+      color: #fff !important;
+      animation: micPulse 1s ease-in-out infinite;
+    }
+    @keyframes micPulse {
+      0% { box-shadow: 0 0 0 0 rgba(34,197,94,.55), 0 0 0 0 rgba(234,179,8,.35); transform: scale(1); }
+      50% { box-shadow: 0 0 0 8px rgba(34,197,94,.18), 0 0 0 15px rgba(234,179,8,.10); transform: scale(1.12); }
+      100% { box-shadow: 0 0 0 0 rgba(34,197,94,0), 0 0 0 0 rgba(234,179,8,0); transform: scale(1); }
+    }
+    .listening-bar {
+      display: none; align-items: center; justify-content: center; gap: 10px;
+      margin: 0 auto 8px; padding: 8px 16px; width: fit-content; max-width: 92%;
+      border-radius: 999px; color: #14532d; font-size: 14px; font-weight: 700;
+      background: linear-gradient(90deg, rgba(34,197,94,.18), rgba(234,179,8,.25), rgba(34,197,94,.18));
+      background-size: 200% 100%; animation: listeningFlow 1.2s linear infinite;
+      border: 1px solid rgba(34,197,94,.45);
+    }
+    .listening-bar.show { display: flex; }
+    @keyframes listeningFlow { 0% { background-position: 0% 0; } 100% { background-position: 200% 0; } }
+    .listening-bars { display: inline-flex; align-items: center; gap: 3px; height: 18px; }
+    .listening-bars span {
+      width: 4px; border-radius: 999px; background: linear-gradient(#22c55e, #eab308);
+      animation: listeningWave .7s ease-in-out infinite;
+    }
+    .listening-bars span:nth-child(1) { height: 8px; animation-delay: 0s; }
+    .listening-bars span:nth-child(2) { height: 16px; animation-delay: .12s; }
+    .listening-bars span:nth-child(3) { height: 11px; animation-delay: .24s; }
+    .listening-bars span:nth-child(4) { height: 18px; animation-delay: .36s; }
+    .listening-bars span:nth-child(5) { height: 9px; animation-delay: .48s; }
+    @keyframes listeningWave { 0%,100% { transform: scaleY(.45); } 50% { transform: scaleY(1.15); } }
   </style>
 </head>
 <body>
@@ -724,6 +758,8 @@
           Deep Think
         </button>
       </div>
+
+            <div class="listening-bar" id="listeningBar"><span class="listening-bars"><span></span><span></span><span></span><span></span><span></span></span><span>🎤 Sun raha hu... bolo</span></div>
 
       <div class="input-box">
         <!-- Hidden File Input for Gallery / Images -->
@@ -985,7 +1021,7 @@
       };
       recognition.onerror = () => showToast('Mic se awaaz nahi mili, phir try karo.');
       recognition.onend = () => {
-        if (btn) btn.classList.remove('active');
+        if (btn) btn.classList.remove('active'); showListening(false);
       };
       try {
         recognition.start();
@@ -1949,6 +1985,10 @@
       previewImg.style.display = 'block';
     }
     let voiceRecognition = null;
+    function showListening(show) {
+      const bar = document.getElementById('listeningBar');
+      if (bar) bar.classList.toggle('show', !!show);
+    }
     let voiceListening = false;
     function startVoiceInput(btn) {
       if (voiceListening && voiceRecognition) {
@@ -1963,6 +2003,8 @@
       }
       // iPhone par mic seedha button dabane par hi chalu karna padta hai,
       // isliye pehle alag se permission maangne wala step hata diya hai.
+      if (btn) btn.classList.add('active');
+      showListening(true);
       const recognition = new SR();
       voiceRecognition = recognition;
       recognition.lang = getSettings().voiceLanguage || 'hi-IN';
@@ -2007,7 +2049,7 @@
       recognition.onend = () => {
         voiceListening = false;
         voiceRecognition = null;
-        if (btn) btn.classList.remove('active');
+        if (btn) btn.classList.remove('active'); showListening(false);
         if (gotResult) userInput.focus();
       };
       try { recognition.start(); }
