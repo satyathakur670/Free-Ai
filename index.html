@@ -609,6 +609,43 @@
     .listening-bars span:nth-child(4) { height: 18px; animation-delay: .36s; }
     .listening-bars span:nth-child(5) { height: 9px; animation-delay: .48s; }
     @keyframes listeningWave { 0%,100% { transform: scaleY(.45); } 50% { transform: scaleY(1.15); } }
+  
+    /* Mic ke saamne, usi line me chalti tarangein */
+    .mic-waves { display: none; align-items: center; gap: 3px; height: 24px; padding: 0 2px; flex: none; }
+    .mic-waves.show { display: inline-flex; }
+    .mic-waves span {
+      width: 4px; border-radius: 999px;
+      background: linear-gradient(#22c55e, #eab308);
+      animation: micWave .65s ease-in-out infinite;
+    }
+    .mic-waves span:nth-child(1) { height: 8px; animation-delay: 0s; }
+    .mic-waves span:nth-child(2) { height: 15px; animation-delay: .09s; }
+    .mic-waves span:nth-child(3) { height: 22px; animation-delay: .18s; }
+    .mic-waves span:nth-child(4) { height: 13px; animation-delay: .27s; }
+    .mic-waves span:nth-child(5) { height: 20px; animation-delay: .36s; }
+    .mic-waves span:nth-child(6) { height: 11px; animation-delay: .45s; }
+    .mic-waves span:nth-child(7) { height: 16px; animation-delay: .54s; }
+    @keyframes micWave { 0%,100% { transform: scaleY(.4); } 50% { transform: scaleY(1.15); } }
+  
+    /* Muse jaisi recording line: kaali patti, timer, bindu tarang, stop, neela teer */
+    .rec-only { display: none !important; }
+    .input-box.recording { background: #1c1c1e !important; border-color: #1c1c1e; }
+    .input-box.recording #plusBtn,
+    .input-box.recording #userInput,
+    .input-box.recording #micBtn { display: none !important; }
+    .input-box.recording .rec-only { display: flex !important; }
+    .input-box.recording .rec-timer { display: block !important; }
+    .input-box.recording #trashBtn { color: #fff; }
+    .rec-timer { color: #a1a1aa; font-size: 16px; font-variant-numeric: tabular-nums; flex: none; }
+    .rec-dots { flex: 1; align-items: center; justify-content: space-between; height: 26px; min-width: 0; overflow: hidden; padding: 0 4px; }
+    .rec-dots span {
+      width: 5px; height: 5px; border-radius: 999px; background: #fff; flex: none;
+      animation: recDot .8s ease-in-out infinite;
+    }
+    @keyframes recDot { 0%,100% { transform: scaleY(1); opacity: .55; } 50% { transform: scaleY(3.2); opacity: 1; } }
+    .rec-stop { background: #3a3a3c !important; }
+    .rec-stop span { width: 13px; height: 13px; border-radius: 3px; background: #fff; display: block; }
+    .input-box.recording .send-btn { background: #0a84ff !important; color: #fff; }
   </style>
 </head>
 <body>
@@ -759,13 +796,11 @@
         </button>
       </div>
 
-            <div class="listening-bar" id="listeningBar"><span class="listening-bars"><span></span><span></span><span></span><span></span><span></span></span><span>🎤 Sun raha hu... bolo</span></div>
-
-      <div class="input-box">
+      <div class="input-box" id="inputBox">
         <!-- Hidden File Input for Gallery / Images -->
         <input type="file" id="imageInput" accept="image/*,.txt,.md,.csv,.json,.log" style="display: none;" onchange="handleImageSelect(event)" />
 
-        <button class="circle-btn" onclick="document.getElementById('imageInput').click()" title="Upload Image" aria-label="Add image">
+        <button class="circle-btn" id="plusBtn" onclick="document.getElementById('imageInput').click()" title="Upload Image" aria-label="Add image">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <line x1="12" y1="5" x2="12" y2="19"></line>
             <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -774,6 +809,13 @@
 
         <input type="text" id="userInput" placeholder="Message FREE AI..." onkeydown="if(event.key==='Enter') sendMessage()" />
 
+                <button class="circle-btn rec-only" id="trashBtn" onclick="cancelVoice()" aria-label="Cancel" title="Cancel">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18"></path><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"></path><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>
+        </button>
+        <span class="rec-only rec-timer" id="recTimer">0:00</span>
+        <span class="rec-only rec-dots" id="recDots" aria-hidden="true"><span style="animation-delay:0.00s"></span><span style="animation-delay:0.07s"></span><span style="animation-delay:0.14s"></span><span style="animation-delay:0.21s"></span><span style="animation-delay:0.28s"></span><span style="animation-delay:0.35s"></span><span style="animation-delay:0.42s"></span><span style="animation-delay:0.49s"></span><span style="animation-delay:0.56s"></span><span style="animation-delay:0.63s"></span><span style="animation-delay:0.70s"></span><span style="animation-delay:0.77s"></span><span style="animation-delay:0.84s"></span><span style="animation-delay:0.91s"></span><span style="animation-delay:0.98s"></span><span style="animation-delay:1.05s"></span><span style="animation-delay:1.12s"></span><span style="animation-delay:1.19s"></span><span style="animation-delay:1.26s"></span><span style="animation-delay:1.33s"></span><span style="animation-delay:1.40s"></span><span style="animation-delay:1.47s"></span><span style="animation-delay:1.54s"></span><span style="animation-delay:1.61s"></span></span>
+        <button class="circle-btn rec-only rec-stop" id="stopBtn" onclick="stopVoice()" aria-label="Stop" title="Stop"><span></span></button>
+
         <button class="circle-btn" id="micBtn" onclick="startVoiceInput(this)" aria-label="Voice">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
@@ -781,7 +823,7 @@
           </svg>
         </button>
 
-        <button class="circle-btn send-btn" id="sendBtn" onclick="sendMessage(true)" aria-label="Send">
+        <button class="circle-btn send-btn" id="sendBtn" onclick="sendFromMic()" aria-label="Send">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <line x1="12" y1="19" x2="12" y2="5"></line>
             <polyline points="5 12 12 5 19 12"></polyline>
@@ -1986,19 +2028,49 @@
     }
     let voiceRecognition = null;
     let listeningShownAt = 0;
+    let recTimerId = null;
     function showListening(show) {
-      const bar = document.getElementById('listeningBar');
+      const box = document.getElementById('inputBox');
+      const timer = document.getElementById('recTimer');
       if (show) {
         listeningShownAt = Date.now();
-        if (bar) bar.classList.add('show');
+        if (box) box.classList.add('recording');
+        if (timer) timer.textContent = '0:00';
+        clearInterval(recTimerId);
+        recTimerId = setInterval(() => {
+          const sec = Math.floor((Date.now() - listeningShownAt) / 1000);
+          if (timer) timer.textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+        }, 500);
         return;
       }
       const wait = Math.max(0, 3000 - (Date.now() - listeningShownAt));
       setTimeout(() => {
-        if (bar) bar.classList.remove('show');
+        clearInterval(recTimerId);
+        if (box) box.classList.remove('recording');
         const mic = document.getElementById('micBtn');
         if (mic && !voiceListening) mic.classList.remove('active');
       }, wait);
+    }
+    function stopVoice() {
+      if (voiceRecognition) { try { voiceRecognition.stop(); } catch (e) {} }
+      voiceListening = false;
+      showListening(false);
+    }
+    function cancelVoice() {
+      if (voiceRecognition) { try { voiceRecognition.abort(); } catch (e) {} }
+      voiceListening = false;
+      voiceRecognition = null;
+      showListening(false);
+      showToast('Mic band kar diya.');
+    }
+    function sendFromMic() {
+      const box = document.getElementById('inputBox');
+      if (box && box.classList.contains('recording')) {
+        stopVoice();
+        setTimeout(() => sendMessage(true), 700);
+      } else {
+        sendMessage(true);
+      }
     }
     let voiceListening = false;
     function startVoiceInput(btn) {
@@ -2041,6 +2113,9 @@
         }
       };
       recognition.onerror = event => {
+        voiceListening = false;
+        voiceRecognition = null;
+        showListening(false);
         const error = event && event.error ? event.error : '';
         if (error === 'not-allowed' || error === 'service-not-allowed') {
           userInput.focus();
@@ -2067,6 +2142,7 @@
       catch (e) {
         voiceListening = false;
         voiceRecognition = null;
+        showListening(false);
         userInput.focus();
         showToast('Mic start nahi hua. Keyboard wala mic dabakar bolo.');
       }
