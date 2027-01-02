@@ -145,7 +145,17 @@ app.post("/api/stt", async (req, res) => {
   try {
     const key = process.env.GEMINI_API_KEY;
     if (!key) return res.status(503).json({ error: "Gemini API Key सेट नहीं है।" });
-    const parsed = parseDataUrl(req.body?.audio, "audio");
+    const rawAudio = typeof req.body?.audio === "string" ? req.body.audio : "";
+    const base64 = rawAudio.includes(",") ? rawAudio.split(",").pop() : rawAudio;
+    const hint = String(req.body?.mime || rawAudio.slice(5, rawAudio.indexOf(";")) || "").toLowerCase();
+    let mimeType = "audio/mp4";
+    if (hint.includes("webm")) mimeType = "audio/webm";
+    else if (hint.includes("wav")) mimeType = "audio/wav";
+    else if (hint.includes("ogg")) mimeType = "audio/ogg";
+    else if (hint.includes("mpeg") || hint.includes("mp3")) mimeType = "audio/mpeg";
+    else if (hint.includes("aac")) mimeType = "audio/aac";
+    else if (hint.includes("flac")) mimeType = "audio/flac";
+    const parsed = base64 && base64.length > 100 ? { mimeType, data: base64 } : null;
     if (!parsed) return res.status(400).json({ error: "Awaaz nahi mili, dobara bolo." });
     let lastError = "Mic se likh nahi paya, dobara bolo.";
     const sttModels = ["gemini-2.5-flash", ...MODELS.filter(m => m !== "gemini-2.5-flash")];
