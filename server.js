@@ -148,7 +148,8 @@ app.post("/api/stt", async (req, res) => {
     const parsed = parseDataUrl(req.body?.audio, "audio");
     if (!parsed) return res.status(400).json({ error: "Awaaz nahi mili, dobara bolo." });
     let lastError = "Mic se likh nahi paya, dobara bolo.";
-    for (const model of MODELS) {
+    const sttModels = ["gemini-2.5-flash", ...MODELS.filter(m => m !== "gemini-2.5-flash")];
+    for (const model of sttModels) {
       try {
         const response = await fetch(
           `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
@@ -172,6 +173,7 @@ app.post("/api/stt", async (req, res) => {
         const text = data?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("").trim();
         if (response.ok && text) return res.json({ text, model });
         console.warn(`STT model ${model} failed:`, response.status, data?.error?.message);
+        if (data?.error?.message) lastError = data.error.message;
         if (response.status === 400 || response.status === 401 || response.status === 403) break;
       } catch (err) {
         console.warn(`STT model ${model} error:`, err?.name || err);
