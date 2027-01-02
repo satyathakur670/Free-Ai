@@ -675,6 +675,9 @@
     .rec-transcript { transition: opacity .3s ease, transform .3s ease; animation: recSlide .35s ease; }
     @keyframes recSlide { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
     .rec-dots span { transition: transform .18s ease, opacity .18s ease; }
+  
+    #recWave { flex: 1; min-width: 0; height: 32px; }
+    .input-box.recording #recWave { display: block !important; }
   </style>
 </head>
 <body>
@@ -843,7 +846,7 @@
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18"></path><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"></path><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>
         </button>
         <span class="rec-only rec-timer" id="recTimer">0:00</span>
-        <span class="rec-only rec-dots" id="recDots" aria-hidden="true"><span style="animation-delay:0.00s"></span><span style="animation-delay:0.07s"></span><span style="animation-delay:0.14s"></span><span style="animation-delay:0.21s"></span><span style="animation-delay:0.28s"></span><span style="animation-delay:0.35s"></span><span style="animation-delay:0.42s"></span><span style="animation-delay:0.49s"></span><span style="animation-delay:0.56s"></span><span style="animation-delay:0.63s"></span><span style="animation-delay:0.70s"></span><span style="animation-delay:0.77s"></span><span style="animation-delay:0.84s"></span><span style="animation-delay:0.91s"></span><span style="animation-delay:0.98s"></span><span style="animation-delay:1.05s"></span><span style="animation-delay:1.12s"></span><span style="animation-delay:1.19s"></span><span style="animation-delay:1.26s"></span><span style="animation-delay:1.33s"></span><span style="animation-delay:1.40s"></span><span style="animation-delay:1.47s"></span><span style="animation-delay:1.54s"></span><span style="animation-delay:1.61s"></span></span>
+        <canvas class="rec-only" id="recWave" aria-hidden="true"></canvas>
         <button class="circle-btn rec-only rec-stop" id="stopBtn" onclick="stopVoice()" aria-label="Stop" title="Stop"><span></span></button>
 
         <button class="circle-btn" id="micBtn" onclick="startVoiceInput(this)" aria-label="Voice">
@@ -1093,7 +1096,7 @@
       };
       recognition.onerror = () => showToast('Mic se awaaz nahi mili, phir try karo.');
       recognition.onend = () => {
-        showListening(false);
+        if (btn) btn.classList.remove('active');
       };
       try {
         recognition.start();
@@ -2057,135 +2060,160 @@
       previewImg.style.display = 'block';
     }
     let voiceRecognition = null;
-    let listeningShownAt = 0;
-    let recTimerId = null;
-    function showListening(show) {
-      const box = document.getElementById('inputBox');
-      const timer = document.getElementById('recTimer');
+    // ===== Voice input engine (Satya ke bheje code se, site me joda gaya) =====
+    const isAndroidMic = /Android/i.test(navigator.userAgent);
+    let micRecording = false, micRec = null, micBase = '', micPart = '';
+    let micStream = null, micAudioCtx = null, micAnalyser = null;
+    let micTimer = null, micFrame = null, micStartTime = 0, micLastVoice = 0, micDone = null;
+    let micBars = [], micLastBar = 0;
+    const micJoin = (a, b) => [a, b].map(x => (x || '').trim()).filter(Boolean).join(' ');
+    function micShowText() {
+      userInput.value = micJoin(micBase, micPart);
+      userInput.dispatchEvent(new Event('input', { bubbles: true }));
       const transcript = document.getElementById('recTranscript');
-      if (show) {
-        listeningShownAt = Date.now();
-        if (box) box.classList.add('recording');
-        if (transcript) { transcript.textContent = 'Bolo... likha yahan dikhega'; transcript.classList.add('show'); }
-        if (timer) timer.textContent = '0:00';
-        clearInterval(recTimerId);
-        recTimerId = setInterval(() => {
-          const sec = Math.floor((Date.now() - listeningShownAt) / 1000);
-          if (timer) timer.textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
-        }, 500);
-        return;
+      if (transcript) transcript.textContent = userInput.value || 'Bolo... likha yahan dikhega';
+    }
+    function micListen() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const r = new SR();
+      micRec = r;
+      r.lang = getSettings().voiceLanguage || 'hi-IN';
+      r.interimResults = true;
+      r.continuous = !isAndroidMic;
+      r.onresult = e => {
+        if (r !== micRec) return;
+        micPart = Array.from(e.results, x => x[0].transcript.trim()).join(' ');
+        micLastVoice = Date.now();
+        micShowText();
+      };
+      r.onerror = e => {
+        if (r !== micRec || e.error === 'no-speech' || e.error === 'aborted') return;
+        showToast(e.error === 'not-allowed' || e.error === 'service-not-allowed'
+          ? 'Mic permission band hai. Keyboard wala mic dabakar bolo.'
+          : 'Mic se likh nahi paya. Keyboard wala mic dabakar bolo.');
+        micFinish();
+      };
+      r.onend = () => {
+        if (r !== micRec) return;
+        micBase = micJoin(micBase, micPart);
+        micPart = '';
+        if (micRecording) setTimeout(() => { if (micRecording && r === micRec) micListen(); }, 250);
+        else if (micDone) micDone();
+      };
+      try { r.start(); } catch (err) { micFinish(); }
+    }
+    function micLevel() {
+      if (micAnalyser) {
+        const d = new Uint8Array(micAnalyser.fftSize);
+        micAnalyser.getByteTimeDomainData(d);
+        const rms = Math.sqrt(d.reduce((sum, v) => sum + ((v - 128) / 128) ** 2, 0) / d.length);
+        return Math.min(1, rms * 6);
       }
-      const wait = Math.max(0, 3000 - (Date.now() - listeningShownAt));
-      setTimeout(() => {
-        clearInterval(recTimerId);
-        if (box) box.classList.remove('recording');
-        const transcript = document.getElementById('recTranscript');
-        if (transcript) transcript.classList.remove('show');
-        const mic = document.getElementById('micBtn');
-        if (mic && !voiceListening) mic.classList.remove('active');
-      }, wait);
+      return Date.now() - micLastVoice < 500 ? 0.3 + Math.random() * 0.7 : 0;
+    }
+    function micDraw(now = 0) {
+      const c = document.getElementById('recWave');
+      if (!c) return;
+      const w = c.clientWidth, h = c.clientHeight;
+      if (!w || !h) { micFrame = requestAnimationFrame(micDraw); return; }
+      if (c.width !== w) c.width = w;
+      if (c.height !== h) c.height = h;
+      const g = c.getContext('2d'), n = Math.max(8, Math.floor(w / 9));
+      if (now - micLastBar > 80) { micBars.push(micLevel()); micLastBar = now; }
+      micBars = micBars.slice(-n);
+      g.clearRect(0, 0, w, h);
+      g.fillStyle = '#f2f2f2';
+      for (let i = 0; i < n; i++) {
+        const v = micBars[i - (n - micBars.length)] || 0;
+        const bh = Math.max(4, v * h);
+        g.beginPath();
+        if (g.roundRect) g.roundRect(i * 9, (h - bh) / 2, 4, bh, 2);
+        else g.rect(i * 9, (h - bh) / 2, 4, bh);
+        g.fill();
+      }
+      micFrame = requestAnimationFrame(micDraw);
+    }
+    function micRelease() {
+      micRecording = false;
+      clearInterval(micTimer);
+      cancelAnimationFrame(micFrame);
+      if (micStream) micStream.getTracks().forEach(t => t.stop());
+      if (micAudioCtx) { try { micAudioCtx.close(); } catch (e) {} }
+      micStream = micAudioCtx = micAnalyser = null;
+      const box = document.getElementById('inputBox');
+      if (box) box.classList.remove('recording');
+      const transcript = document.getElementById('recTranscript');
+      if (transcript) transcript.classList.remove('show');
+      const mic = document.getElementById('micBtn');
+      if (mic) mic.classList.remove('active');
+    }
+    function micFinish() {
+      micRelease();
+      micBase = micJoin(micBase, micPart); micPart = '';
+      const r = micRec; micRec = null;
+      if (r) { try { r.abort(); } catch (e) {} }
+      micShowText();
+      if (micDone) micDone();
     }
     function stopVoice() {
-      wantListening = false;
-      if (voiceRecognition) { try { voiceRecognition.stop(); } catch (e) {} }
-      voiceListening = false;
-      showListening(false);
+      return new Promise(resolve => {
+        if (!micRecording) return resolve();
+        micRelease();
+        const t = setTimeout(() => micFinish(), 1500);
+        micDone = () => { clearTimeout(t); micDone = null; micRec = null; micShowText(); resolve(); };
+        if (micRec) { try { micRec.stop(); } catch (e) { micFinish(); } }
+        else micFinish();
+      });
     }
     function cancelVoice() {
-      wantListening = false;
-      if (voiceRecognition) { try { voiceRecognition.abort(); } catch (e) {} }
-      voiceListening = false;
-      voiceRecognition = null;
-      showListening(false);
+      micFinish();
+      micBase = ''; micPart = '';
+      userInput.value = '';
+      userInput.dispatchEvent(new Event('input', { bubbles: true }));
       showToast('Mic band kar diya.');
     }
-    function sendFromMic() {
-      const box = document.getElementById('inputBox');
-      if (box && box.classList.contains('recording')) {
-        stopVoice();
-        setTimeout(() => sendMessage(true), 700);
-      } else {
-        sendMessage(true);
-      }
+    async function sendFromMic() {
+      if (micDone) return;
+      await stopVoice();
+      sendMessage(true);
     }
-    let voiceListening = false;
-    let wantListening = false;
-    let micSession = 0;
-    function startVoiceInput(btn) {
+    async function startVoiceInput(btn) {
+      if (micRecording || micDone) return;
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) {
         userInput.focus();
         showToast('Keyboard wala mic dabakar bolo, likh jayega.');
         return;
       }
-      // Purana session poora band karke naya session, taaki har baar smooth chale
-      micSession++;
-      const session = micSession;
-      wantListening = true;
-      if (voiceRecognition) { try { voiceRecognition.abort(); } catch (e) {} }
-      voiceRecognition = null;
-      voiceListening = false;
+      micRecording = true;
+      micBase = userInput.value; micPart = '';
+      const box = document.getElementById('inputBox');
+      if (box) box.classList.add('recording');
+      const transcript = document.getElementById('recTranscript');
+      if (transcript) { transcript.textContent = userInput.value || 'Bolo... likha yahan dikhega'; transcript.classList.add('show'); }
       if (btn) btn.classList.add('active');
-      showListening(true);
-      let restarts = 0;
-      let lastError = '';
-      function launch() {
-        if (!wantListening || session !== micSession) return;
-        const recognition = new SR();
-        voiceRecognition = recognition;
-        recognition.lang = getSettings().voiceLanguage || 'hi-IN';
-        recognition.interimResults = true;
-        recognition.continuous = false;
-        recognition.maxAlternatives = 1;
-        const baseText = userInput.value.trim() ? userInput.value.trim() + ' ' : '';
-        let gotResult = false;
-        recognition.onstart = () => { voiceListening = true; };
-        recognition.onresult = event => {
-          let spokenText = '';
-          for (let i = 0; i < event.results.length; i++) {
-            spokenText += event.results[i][0].transcript;
-          }
-          if (spokenText.trim()) {
-            gotResult = true;
-            restarts = 0;
-            userInput.value = baseText + spokenText.trim();
-            userInput.dispatchEvent(new Event('input', { bubbles: true }));
-            const transcript = document.getElementById('recTranscript');
-            if (transcript) transcript.textContent = userInput.value;
-          }
-        };
-        recognition.onerror = event => {
-          lastError = event && event.error ? event.error : '';
-          if (lastError === 'not-allowed' || lastError === 'service-not-allowed' || lastError === 'audio-capture') {
-            wantListening = false;
-          }
-        };
-        recognition.onend = () => {
-          voiceListening = false;
-          if (voiceRecognition === recognition) voiceRecognition = null;
-          if (wantListening && session === micSession && restarts < 40) {
-            restarts++;
-            setTimeout(launch, 650);
-            return;
-          }
-          wantListening = false;
-          showListening(false);
-          if (lastError === 'not-allowed' || lastError === 'service-not-allowed') {
-            userInput.focus();
-            showToast('Mic permission band hai. Keyboard wala mic dabakar bolo.');
-          } else if (!gotResult && !userInput.value.trim()) {
-            showToast('Awaaz nahi mili. Mic ke paas bolkar phir try karo.');
-          }
-        };
-        try { recognition.start(); }
-        catch (e) {
-          if (wantListening && session === micSession && restarts < 40) {
-            restarts++;
-            setTimeout(launch, 800);
-          }
-        }
+      micStartTime = Date.now();
+      const timerEl = document.getElementById('recTimer');
+      if (timerEl) timerEl.textContent = '0:00';
+      clearInterval(micTimer);
+      micTimer = setInterval(() => {
+        const sec = Math.floor((Date.now() - micStartTime) / 1000);
+        if (timerEl) timerEl.textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+      }, 500);
+      micBars = [];
+      micListen();
+      micDraw();
+      if (!isAndroidMic && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          if (!micRecording) { stream.getTracks().forEach(t => t.stop()); return; }
+          micStream = stream;
+          micAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          micAnalyser = micAudioCtx.createAnalyser();
+          micAnalyser.fftSize = 512;
+          micAudioCtx.createMediaStreamSource(stream).connect(micAnalyser);
+        } catch (err) { /* tarang ke bina bhi likhna chalega */ }
       }
-      setTimeout(launch, 350);
     }
     function setBusy(busy) {
       if (!sendBtn) return;
