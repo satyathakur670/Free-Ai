@@ -166,7 +166,7 @@ app.post("/api/stt", async (req, res) => {
           {
             method: "POST",
             headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-            signal: AbortSignal.timeout(60000),
+            signal: AbortSignal.timeout(20000),
             body: JSON.stringify({
               contents: [{
                 role: "user",
