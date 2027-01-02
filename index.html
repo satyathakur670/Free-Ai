@@ -661,7 +661,7 @@
     /* Image jaisa: ek hi kaala card, upar likha, neeche tarang wali line */
     .rec-transcript {
       margin: 0; max-width: none; width: auto;
-      background: #ffffff; color: #27272a; border: 1px solid #e4e4e7; border-bottom: none;
+      background: #f4f4f5; color: #27272a; border: 1px solid #e4e4e7; border-bottom: none;
       border-radius: 26px 26px 0 0;
       padding: 18px 20px 6px;
       font-size: 19px; line-height: 1.5;
@@ -2282,7 +2282,6 @@
       micTimer = setInterval(() => {
         const sec = Math.floor((Date.now() - micStartTime) / 1000);
         if (timerEl) timerEl.textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
-        if (box) box.style.minHeight = Math.min(64 + sec * 4, 124) + 'px';
       }, 500);
       micBars = [];
       micStream = stream;
@@ -2294,6 +2293,7 @@
         if (!window.__micSrcConnected) { micAudioCtx.createMediaStreamSource(stream).connect(micAnalyser); window.__micSrcConnected = true; }
       } catch (err) { /* tarang ke bina bhi recording chalegi */ }
       micDraw();
+      try { micListen(); } catch (err) {}
       micChunks = [];
       try {
         micRecorder = new MediaRecorder(stream);
