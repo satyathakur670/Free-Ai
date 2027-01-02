@@ -2062,7 +2062,7 @@
     let voiceRecognition = null;
     // ===== Voice input engine (Satya ke bheje code se, site me joda gaya) =====
     const isAndroidMic = /Android/i.test(navigator.userAgent);
-    let micRecording = false, micRec = null, micBase = '', micPart = '';
+    let micRecording = false, micRec = null, micBase = '', micPart = '', micSessionFinal = '';
     let micStream = null, micAudioCtx = null, micAnalyser = null;
     let micTimer = null, micFrame = null, micStartTime = 0, micLastVoice = 0, micDone = null;
     let micBars = [], micLastBar = 0;
@@ -2072,7 +2072,14 @@
       userInput.value = micJoin(micBase, micPart);
       userInput.dispatchEvent(new Event('input', { bubbles: true }));
       const transcript = document.getElementById('recTranscript');
-      if (transcript) transcript.textContent = userInput.value || ''; transcript.classList.toggle('show', !!userInput.value);
+      if (transcript) { transcript.textContent = userInput.value || ''; transcript.classList.toggle('show', !!userInput.value); }
+    }
+    function micShowLive() {
+      /* Bolte samay sirf kaale card me dikhao, input box ko mat chhedo
+         warna iPhone keyboard ka cursor atak jata hai. */
+      const transcript = document.getElementById('recTranscript');
+      const live = micJoin(micSessionFinal, micPart);
+      if (transcript) { transcript.textContent = live || 'Boliye...'; transcript.classList.add('show'); }
     }
     function micListen() {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -2081,12 +2088,19 @@
       micRec = r;
       r.lang = getSettings().voiceLanguage || 'hi-IN';
       r.interimResults = true;
-      r.continuous = !isAndroidMic;
+      r.continuous = false; // iPhone Safari me yahi stable hai
       r.onresult = e => {
         if (r !== micRec) return;
-        micPart = Array.from(e.results, x => x[0].transcript.trim()).join(' ');
+        let interim = '';
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          const txt = (e.results[i][0].transcript || '').trim();
+          if (!txt) continue;
+          if (e.results[i].isFinal) { micSessionFinal = micJoin(micSessionFinal, txt); }
+          else interim = txt;
+        }
+        micPart = interim;
         micLastVoice = Date.now();
-        micShowText();
+        micShowLive();
       };
       r.onerror = e => {
         /* Live preview ruk jaye to bhi recording chalti rahegi,
@@ -2095,10 +2109,9 @@
       };
       r.onend = () => {
         if (r !== micRec) return;
-        micBase = micJoin(micBase, micPart);
-        micPart = '';
-        if (micRecording) setTimeout(() => { if (micRecording && r === micRec) micListen(); }, 250);
-        else if (micDone) micDone();
+        if (micPart) { micSessionFinal = micJoin(micSessionFinal, micPart); micPart = ''; }
+        micShowLive();
+        if (micRecording) setTimeout(() => { if (micRecording && r === micRec) micListen(); }, 120);
       };
       try { r.start(); } catch (err) { micFinish(); }
     }
@@ -2252,11 +2265,12 @@
       }
       micCancelled = false;
       micRecording = true;
-      micBase = userInput.value; micPart = '';
+      micBase = userInput.value; micPart = ''; micSessionFinal = '';
+      if (document.activeElement === userInput) userInput.blur();
       const box = document.getElementById('inputBox');
       if (box) box.classList.add('recording');
       const transcript = document.getElementById('recTranscript');
-      if (transcript) { transcript.textContent = ''; transcript.classList.remove('show'); }
+      if (transcript) { transcript.textContent = 'Boliye...'; transcript.classList.add('show'); }
       if (btn) btn.classList.add('active');
       micStartTime = Date.now();
       const timerEl = document.getElementById('recTimer');
