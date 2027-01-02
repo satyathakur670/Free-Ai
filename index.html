@@ -632,7 +632,6 @@
     .input-box.recording { background: #f4f4f5 !important; border-color: #e4e4e7; min-height: 64px; animation: recGrow .45s ease; transform-origin: bottom center; }
     @keyframes recGrow { from { transform: scale(.96); opacity: .6; } to { transform: scale(1); opacity: 1; } }
     .input-box.recording #plusBtn,
-    #userInput{resize:none;overflow-y:auto;max-height:120px;line-height:1.4;font-family:inherit;}
     .input-box.recording #userInput,
     .input-box.recording #micBtn { display: none !important; }
     .input-box.recording .rec-only { display: flex !important; }
@@ -843,7 +842,7 @@
           </svg>
         </button>
 
-        <textarea id="userInput" rows="1" placeholder="Message FREE AI..." onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault();sendMessage();}" oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,120)+'px';"></textarea>
+        <input type="text" id="userInput" placeholder="Message FREE AI..." onkeydown="if(event.key==='Enter') sendMessage()" />
 
                 <button class="circle-btn rec-only" id="trashBtn" onclick="cancelVoice()" aria-label="Cancel" title="Cancel">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18"></path><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"></path><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>
