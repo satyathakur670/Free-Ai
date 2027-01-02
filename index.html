@@ -2066,6 +2066,7 @@
     let micStream = null, micAudioCtx = null, micAnalyser = null;
     let micTimer = null, micFrame = null, micStartTime = 0, micLastVoice = 0, micDone = null;
     let micBars = [], micLastBar = 0;
+    let micRecorder = null, micChunks = [], micCancelled = false, micSending = false;
     const micJoin = (a, b) => [a, b].map(x => (x || '').trim()).filter(Boolean).join(' ');
     function micShowText() {
       userInput.value = micJoin(micBase, micPart);
@@ -2160,38 +2161,87 @@
       return new Promise(resolve => {
         if (!micRecording) return resolve();
         micRelease();
-        const t = setTimeout(() => micFinish(), 1500);
-        micDone = () => { clearTimeout(t); micDone = null; micRec = null; micShowText(); resolve(); };
-        if (micRec) { try { micRec.stop(); } catch (e) { micFinish(); } }
-        else micFinish();
+        if (micRecorder && micRecorder.state !== 'inactive') {
+          micDone = () => { micDone = null; resolve(); };
+          try { micRecorder.stop(); } catch (e) { micFinish(); resolve(); }
+        } else {
+          micFinish();
+          resolve();
+        }
       });
     }
     function cancelVoice() {
-      micFinish();
+      micCancelled = true;
+      micRelease();
+      if (micRecorder && micRecorder.state !== 'inactive') {
+        try { micRecorder.stop(); } catch (e) {}
+      }
+      micRecorder = null; micChunks = [];
       micBase = ''; micPart = '';
       userInput.value = '';
       userInput.dispatchEvent(new Event('input', { bubbles: true }));
       showToast('Mic band kar diya.');
     }
     async function sendFromMic() {
-      if (micDone) return;
+      if (micSending) return;
       await stopVoice();
       sendMessage(true);
     }
+    async function micTranscribe(blob) {
+      const transcript = document.getElementById('recTranscript');
+      const box = document.getElementById('inputBox');
+      micSending = true;
+      if (box) box.classList.add('recording');
+      if (transcript) { transcript.textContent = 'Likha ja raha hai...'; transcript.classList.add('show'); }
+      try {
+        const dataUrl = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(blob);
+        });
+        const res = await fetch('/api/stt', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ audio: dataUrl })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.text) throw new Error(data.error || 'stt');
+        micPart = data.text.trim();
+        micBase = micJoin(micBase, micPart);
+        micPart = '';
+        micShowText();
+      } catch (err) {
+        showToast('Mic se likh nahi paya. Dobara bolo.');
+      } finally {
+        micSending = false;
+        if (box) box.classList.remove('recording');
+        if (transcript) transcript.classList.remove('show');
+        if (micDone) micDone();
+      }
+    }
     async function startVoiceInput(btn) {
-      if (micRecording || micDone) return;
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) {
+      if (micRecording || micSending) return;
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
         userInput.focus();
         showToast('Keyboard wala mic dabakar bolo, likh jayega.');
         return;
       }
+      let stream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      } catch (err) {
+        userInput.focus();
+        showToast('Mic permission band hai. Keyboard wala mic dabakar bolo.');
+        return;
+      }
+      micCancelled = false;
       micRecording = true;
       micBase = userInput.value; micPart = '';
       const box = document.getElementById('inputBox');
       if (box) box.classList.add('recording');
       const transcript = document.getElementById('recTranscript');
-      if (transcript) { transcript.textContent = userInput.value || 'Bolo... likha yahan dikhega'; transcript.classList.add('show'); }
+      if (transcript) { transcript.textContent = 'Bolo... stop dabane par likha aayega'; transcript.classList.add('show'); }
       if (btn) btn.classList.add('active');
       micStartTime = Date.now();
       const timerEl = document.getElementById('recTimer');
@@ -2202,19 +2252,35 @@
         if (timerEl) timerEl.textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
       }, 500);
       micBars = [];
-      micListen();
+      micStream = stream;
+      try {
+        micAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        micAnalyser = micAudioCtx.createAnalyser();
+        micAnalyser.fftSize = 512;
+        micAudioCtx.createMediaStreamSource(stream).connect(micAnalyser);
+      } catch (err) { /* tarang ke bina bhi recording chalegi */ }
       micDraw();
-      if (!isAndroidMic && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-        try {
-          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          if (!micRecording) { stream.getTracks().forEach(t => t.stop()); return; }
-          micStream = stream;
-          micAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
-          micAnalyser = micAudioCtx.createAnalyser();
-          micAnalyser.fftSize = 512;
-          micAudioCtx.createMediaStreamSource(stream).connect(micAnalyser);
-        } catch (err) { /* tarang ke bina bhi likhna chalega */ }
+      micChunks = [];
+      try {
+        micRecorder = new MediaRecorder(stream);
+      } catch (err) {
+        micRelease();
+        showToast('Mic se likh nahi paya. Keyboard wala mic dabakar bolo.');
+        return;
       }
+      micRecorder.ondataavailable = e => { if (e.data && e.data.size) micChunks.push(e.data); };
+      micRecorder.onstop = () => {
+        const type = micRecorder.mimeType || 'audio/mp4';
+        const blob = new Blob(micChunks, { type });
+        micRecorder = null; micChunks = [];
+        if (micCancelled || !blob.size) {
+          micCancelled = false;
+          if (micDone) micDone();
+          return;
+        }
+        micTranscribe(blob);
+      };
+      micRecorder.start();
     }
     function setBusy(busy) {
       if (!sendBtn) return;
