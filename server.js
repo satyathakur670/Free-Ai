@@ -172,7 +172,7 @@ app.post("/api/stt", async (req, res) => {
                 role: "user",
                 parts: [
                   { inlineData: { mimeType: parsed.mimeType, data: parsed.data } },
-                  { text: "Is awaaz ko bilkul waisa hi likho jaisa bola gaya hai. Hindi bola hai to Hindi me likho. Sirf bola hua likho, kuch aur mat jodo, koi samjhaya hua jawab mat do." }
+                  { text: "Transcribe this audio exactly as spoken. If Hindi is spoken, write in Hindi (Devanagari). If English is spoken, write in English. If Hinglish is spoken, write in Hinglish (Roman Hindi). Write only the spoken words, add nothing else." }
                 ]
               }],
               generationConfig: { maxOutputTokens: 1024, thinkingConfig: { thinkingLevel: "MINIMAL" } }
