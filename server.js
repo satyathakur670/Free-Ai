@@ -172,7 +172,7 @@ app.post("/api/stt", async (req, res) => {
                 role: "user",
                 parts: [
                   { inlineData: { mimeType: parsed.mimeType, data: parsed.data } },
-                  { text: "Transcribe this audio exactly as spoken. If Hindi is spoken, write in Hindi (Devanagari). If English is spoken, write in English. If Hinglish is spoken, write in Hinglish (Roman Hindi). Write only the spoken words, add nothing else." }
+                  { text: "Transcribe this audio word for word, very carefully. The speaker is usually Hindi/Hinglish from India. If Hindi is spoken, write correct Hindi in Devanagari with correct spelling and matras. If English is spoken, write English. If Hinglish is spoken, write Hinglish in Roman Hindi. Do not guess extra words, do not repeat words, do not add punctuation that was not spoken. Write only the spoken words." }
                 ]
               }],
               generationConfig: { maxOutputTokens: 1024, thinkingConfig: { thinkingLevel: "MINIMAL" } }
